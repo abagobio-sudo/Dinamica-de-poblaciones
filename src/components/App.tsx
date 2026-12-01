@@ -1,0 +1,98 @@
+import { useEffect, useState } from 'react'
+import { simulate, type Experiment, type StateId } from '../index.ts'
+import { Ecosystem, FoodWeb } from './Ecosystem.tsx'
+import ExperimentForm, { describe } from './ExperimentForm.tsx'
+import { CensusTable, Chart } from './Results.tsx'
+
+const reference = simulate()
+const lastMonth = reference.length - 1
+const speeds = [0.5, 1, 2, 4]
+
+export default function App() {
+  const [experiment, setExperiment] = useState<{ event: Experiment; series: ReturnType<typeof simulate> }>()
+  const [month, setMonth] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState(1)
+  const [group, setGroup] = useState<StateId>('C')
+  const series = experiment?.series ?? reference
+  const running = playing && month < lastMonth
+
+  useEffect(() => {
+    if (!running) return
+    const timer = window.setTimeout(() => setMonth(current => Math.min(current + 1, lastMonth)), 1000 / speed)
+    return () => window.clearTimeout(timer)
+  }, [running, month, speed])
+
+  function restart() {
+    setPlaying(false)
+    setMonth(0)
+  }
+
+  return <>
+    <a className="skip" href="#contenido">Saltar al simulador</a>
+    <header className="masthead">
+      <div className="shell header-layout">
+        <a className="brand" href="#contenido"><span className="brand-icon" aria-hidden="true">◈</span> EcoLab</a>
+        <nav aria-label="Secciones del simulador">
+          <a href="#resultados">Resultados</a><a href="#red">Red trófica</a><a href="#ayuda">Ayuda</a>
+        </nav>
+      </div>
+    </header>
+    <main id="contenido" tabIndex={-1} className="shell">
+      <div className="page-title">
+        <div><h1>Dinámica de poblaciones</h1><p>Explora cómo responde una red trófica mediterránea a un cambio ecológico.</p></div>
+      </div>
+      <div className="workspace">
+        <Ecosystem baseline={reference[month]} current={series[month]} selected={group} onSelect={setGroup} />
+        <ExperimentForm onApply={event => {
+          const calculated = simulate(event)
+          setExperiment({ event, series: calculated })
+          restart()
+        }} />
+      </div>
+      <section className="card timeline" aria-labelledby="time-title">
+        <div className="timeline-top">
+          <h2 id="time-title">Tiempo de simulación</h2>
+          <span className="month-chip">Mes {month} <span>de 36</span></span>
+        </div>
+        <div className="timeline-controls">
+          <button type="button" className="primary" onClick={() => setPlaying(true)} disabled={running || month === lastMonth}>▶ Iniciar</button>
+          <button type="button" onClick={() => setPlaying(false)} disabled={!running}>Pausar</button>
+          <button type="button" disabled={month === lastMonth} onClick={() => {
+            setPlaying(false)
+            setMonth(current => Math.min(current + 1, lastMonth))
+          }}>Avanzar un mes</button>
+          <button type="button" onClick={restart}>Reiniciar</button>
+          <button type="button" onClick={() => { setExperiment(undefined); restart() }}>Restaurar referencia</button>
+          <label className="speed">Velocidad<select value={speed} onChange={event => setSpeed(Number(event.target.value))}>
+            {speeds.map(rate => <option key={rate} value={rate}>×{rate.toLocaleString('es-ES')}</option>)}
+          </select></label>
+        </div>
+        <label className="timeline-slider">
+          <span>Mes activo</span><input type="range" min={0} max={lastMonth} value={month} onChange={event => {
+            setPlaying(false)
+            setMonth(Number(event.target.value))
+          }} />
+        </label>
+        <div className="range-labels timeline-ticks" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span><span>30</span><span>36</span></div>
+        <p className="status" role="status">{experiment
+          ? `Experimento activo · ${describe(experiment.event)} · ${experiment.event.kind === 'abundance' ? 'Mes 0' : 'Meses 6 a 12 (excluido)'}`
+          : 'Escenario de referencia · Sin modificación aplicada'}</p>
+      </section>
+      <Chart reference={reference} experiment={series} month={month} group={group} onSelect={setGroup} />
+      <CensusTable baseline={reference[month]} current={series[month]} group={group} />
+      <FoodWeb />
+      <section id="ayuda" className="card help" aria-labelledby="help-title">
+        <h2 id="help-title">Cómo usar EcoLab</h2>
+        <ol>
+          <li>Selecciona un parámetro, el organismo o enlace y un valor. Aplica el experimento para volver al mes 0 con esa modificación.</li>
+          <li>Inicia la reproducción, avanza mes a mes o usa el control de mes activo. Reiniciar conserva el experimento. Restaurar referencia elimina la modificación.</li>
+          <li>Elige un grupo para comparar las curvas o consulta las tablas. La biomasa seca se mide en kg/km² y los censos animales son estimaciones para 100 km² virtuales.</li>
+        </ol>
+        <p>La capacidad K representa el límite del recurso en el crecimiento logístico. La mortalidad adicional se expresa por mes. El coeficiente a modifica la intensidad del consumo.</p>
+        <p>Los parámetros son didácticos y la red es parcial. Las simulaciones ilustran el modelo matemático.</p>
+      </section>
+    </main>
+    <footer><div className="shell"><strong>EcoLab</strong><span>Simulador educativo de dinámica poblacional</span></div></footer>
+  </>
+}

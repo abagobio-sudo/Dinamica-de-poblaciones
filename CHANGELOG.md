@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.0 · F02 · 2026-12-02
+
+- Aplicación React 2D con panel del ecosistema, formulario de experimentos y controles temporales.
+- Gráfica de referencia y experimento, alternativas tabulares, censos estimados y red trófica consultable.
+- Compilación Vite navegable, generador de previsualización HTML autocontenida y pruebas en Chromium.
+
 ## 0.1.0 · F01 · 2026-12-02
 
 - Catálogo D02, red trófica, detrito, eventos de D04, integración RK4 y censos estimados.
