@@ -1,0 +1,273 @@
+{
+  "drift": {
+    "P": 0,
+    "E": 3.04832610709127e-10,
+    "C": 2.642034739134639e-13,
+    "R": 2.6574364930809224e-10,
+    "Z": 4.100986217281388e-11,
+    "L": 5.898096825755299e-11,
+    "X": 0,
+    "D": 1.7155059595097556e-11,
+    "T": 5.042898010287899e-11
+  },
+  "convergence": {
+    "reference": 8.952838470574405e-14,
+    "disease": 4.792282555259396e-14,
+    "drought": 4.769973827515404e-14,
+    "predation": 1.3610851837649104e-14,
+    "reduction": 1.0941792778560541e-14,
+    "increase": 9.101622715115022e-15
+  },
+  "comparison": {
+    "disease": {
+      "focal": "C",
+      "states": {
+        "P": {
+          "python": 1.0134268634676409,
+          "typescript": 1.013426863452548,
+          "relativeDifference": 1.4892851600875436e-11
+        },
+        "E": {
+          "python": 1.0015758816683806,
+          "typescript": 1.0015758816470004,
+          "relativeDifference": 2.1346591217239752e-11
+        },
+        "C": {
+          "python": 0.393576894303244,
+          "typescript": 0.39357688709247035,
+          "relativeDifference": 1.8321130506442658e-8
+        },
+        "R": {
+          "python": 0.956064688233671,
+          "typescript": 0.9560646880982918,
+          "relativeDifference": 1.4160041051507978e-10
+        },
+        "Z": {
+          "python": 0.8079267581460897,
+          "typescript": 0.8079267588837152,
+          "relativeDifference": 9.129856249784321e-10
+        },
+        "L": {
+          "python": 0.9885158996834859,
+          "typescript": 0.9885158999179916,
+          "relativeDifference": 2.3723012268038456e-10
+        },
+        "X": {
+          "python": 0.6970976828228198,
+          "typescript": 0.6970976831724801,
+          "relativeDifference": 5.015944096926042e-10
+        },
+        "D": {
+          "python": 0.9979517225715346,
+          "typescript": 0.9979517225710914,
+          "relativeDifference": 4.441106933392694e-13
+        },
+        "T": {
+          "python": 0.9973860925588217,
+          "typescript": 0.9973860923692304,
+          "relativeDifference": 1.9008821562661268e-10
+        }
+      }
+    },
+    "drought": {
+      "focal": "P",
+      "states": {
+        "P": {
+          "python": 0.9249040774070407,
+          "typescript": 0.9249038828350347,
+          "relativeDifference": 2.1036993004509612e-7
+        },
+        "E": {
+          "python": 1.0000790895501859,
+          "typescript": 1.0000790896619667,
+          "relativeDifference": 1.1177196683835893e-10
+        },
+        "C": {
+          "python": 0.9134914740759009,
+          "typescript": 0.9134913017589354,
+          "relativeDifference": 1.8863554873206752e-7
+        },
+        "R": {
+          "python": 0.996902555927376,
+          "typescript": 0.9969025506099822,
+          "relativeDifference": 5.333915251719574e-9
+        },
+        "Z": {
+          "python": 0.9880818250934099,
+          "typescript": 0.9880818054927392,
+          "relativeDifference": 1.9837092693487437e-8
+        },
+        "L": {
+          "python": 0.99947911017921,
+          "typescript": 0.9994791094888327,
+          "relativeDifference": 6.907371088034412e-10
+        },
+        "X": {
+          "python": 0.9816191109817074,
+          "typescript": 0.9816190803703807,
+          "relativeDifference": 3.11845260073127e-8
+        },
+        "D": {
+          "python": 0.9593894600287923,
+          "typescript": 0.9593893800432465,
+          "relativeDifference": 8.337129933750906e-8
+        },
+        "T": {
+          "python": 0.9321079415022315,
+          "typescript": 0.932107767632226,
+          "relativeDifference": 1.8653419605466138e-7
+        }
+      }
+    },
+    "predation": {
+      "focal": "Z",
+      "states": {
+        "P": {
+          "python": 0.9997230136621235,
+          "typescript": 0.9997230132528053,
+          "relativeDifference": 4.0943154188522525e-10
+        },
+        "E": {
+          "python": 0.9994764036549151,
+          "typescript": 0.9994764028968044,
+          "relativeDifference": 7.585078372706881e-10
+        },
+        "C": {
+          "python": 1.0162902386523875,
+          "typescript": 1.0162902632370092,
+          "relativeDifference": 2.4190551809651614e-8
+        },
+        "R": {
+          "python": 1.0163323711848489,
+          "typescript": 1.0163323953980015,
+          "relativeDifference": 2.3824049376500488e-8
+        },
+        "Z": {
+          "python": 0.8913692412455712,
+          "typescript": 0.8913690733515498,
+          "relativeDifference": 1.8835518838152952e-7
+        },
+        "L": {
+          "python": 1.0036546276346927,
+          "typescript": 1.0036546328613647,
+          "relativeDifference": 5.207639999052247e-9
+        },
+        "X": {
+          "python": 1.0042805084075845,
+          "typescript": 1.00428051464547,
+          "relativeDifference": 6.211298028007106e-9
+        },
+        "D": {
+          "python": 1.0000569198668827,
+          "typescript": 1.0000569199505136,
+          "relativeDifference": 8.362612001134483e-11
+        },
+        "T": {
+          "python": 1.0001450940736858,
+          "typescript": 1.0001450942995334,
+          "relativeDifference": 2.2581479848457167e-10
+        }
+      }
+    },
+    "reduction": {
+      "focal": "X",
+      "states": {
+        "P": {
+          "python": 0.9996187294703288,
+          "typescript": 0.9996187294703235,
+          "relativeDifference": 5.331103110707502e-15
+        },
+        "E": {
+          "python": 0.9999715292896347,
+          "typescript": 0.9999715292896407,
+          "relativeDifference": 5.995375025561729e-15
+        },
+        "C": {
+          "python": 1.0248200536628742,
+          "typescript": 1.0248200536629044,
+          "relativeDifference": 2.946670116560604e-14
+        },
+        "R": {
+          "python": 1.0009505169745516,
+          "typescript": 1.0009505169745492,
+          "relativeDifference": 2.4401712300004167e-15
+        },
+        "Z": {
+          "python": 1.0038402272544267,
+          "typescript": 1.003840227253986,
+          "relativeDifference": 4.390724029676442e-13
+        },
+        "L": {
+          "python": 1.0002003403957689,
+          "typescript": 1.000200340395759,
+          "relativeDifference": 9.990005819906715e-15
+        },
+        "X": {
+          "python": 0.5029272613304107,
+          "typescript": 0.5029272613304421,
+          "relativeDifference": 6.24728743353012e-14
+        },
+        "D": {
+          "python": 1.0000573116295568,
+          "typescript": 1.000057311629557,
+          "relativeDifference": 2.2203187991617974e-16
+        },
+        "T": {
+          "python": 1.0001700202947206,
+          "typescript": 1.0001700202947095,
+          "relativeDifference": 1.1100342962669552e-14
+        }
+      }
+    },
+    "increase": {
+      "focal": "R",
+      "states": {
+        "P": {
+          "python": 1.0000051979747064,
+          "typescript": 1.000005197974701,
+          "relativeDifference": 5.329042817970974e-15
+        },
+        "E": {
+          "python": 0.9683091187741368,
+          "typescript": 0.968309118786162,
+          "relativeDifference": 1.241871878873361e-11
+        },
+        "C": {
+          "python": 0.9968668459801029,
+          "typescript": 0.9968668459803912,
+          "relativeDifference": 2.8923112515762013e-13
+        },
+        "R": {
+          "python": 1.4830180269479685,
+          "typescript": 1.4830180269638926,
+          "relativeDifference": 1.0737665083933766e-11
+        },
+        "Z": {
+          "python": 1.21718094245217,
+          "typescript": 1.217180942469658,
+          "relativeDifference": 1.4367634613189604e-11
+        },
+        "L": {
+          "python": 1.254361476852834,
+          "typescript": 1.254361476843204,
+          "relativeDifference": 7.677095198391117e-12
+        },
+        "X": {
+          "python": 1.0000499937457379,
+          "typescript": 1.0000499937458462,
+          "relativeDifference": 1.083523502635661e-13
+        },
+        "D": {
+          "python": 1.0006334993642845,
+          "typescript": 1.000633499364669,
+          "relativeDifference": 3.843377779921257e-13
+        },
+        "T": {
+          "python": 0.999020973774251,
+          "typescript": 0.9990209737760405,
+          "relativeDifference": 1.7912111137470386e-12
+        }
+      }
+    }
+  }
+}
