@@ -84,10 +84,10 @@ export function animal(id: Animal) {
   const fox = id === 'Z'
   const coat = mouse ? 0x8c7862 : id === 'C' ? 0xae9273 : fox ? 0xb45425 : 0xba9159
   const cream = mouse ? 0xcbb398 : fox ? 0xf4ddbe : 0xe7d0ac
-  const bodyY = mouse ? .24 : small ? .43 : .69
-  const bodyX = mouse ? .40 : small ? .54 : .69
-  const headY = mouse ? .31 : small ? .61 : .88
-  const width = mouse ? .22 : small ? .33 : .31
+  const bodyY = mouse ? .24 : small ? .43 : fox ? .58 : .78
+  const bodyX = mouse ? .40 : small ? .54 : fox ? .84 : .60
+  const headY = mouse ? .31 : small ? .61 : fox ? .75 : 1.03
+  const width = mouse ? .22 : small ? .33 : fox ? .255 : .39
   part(coat, -.08, bodyY, 0, bodyX, bodyY * .73, width)
   part(cream, .035, bodyY * .72, 0, bodyX * .85, bodyY * .43, width * .88)
   part(coat, bodyX * .87, headY, 0, small ? .26 : .32, small ? .23 : .28, width * .82)
@@ -103,8 +103,9 @@ export function animal(id: Animal) {
       part(coat, -.31, bodyY * .57, side * width * .72, .237, bodyY * .51, .159)
       part(cream, .25, .085, side * width * .63, .18, .089, .096)
     } else {
-      tip(coat, .47, 1.19, side * .18, .144, .34, .14, .09)
-      tip(fox ? 0x56352a : dark, .448, 1.315, side * .18, .065, .18, .066, .11)
+      tip(coat, .47, headY + .29, side * .20, fox ? .12 : .15, .29, .13, .09)
+      if (fox) tip(0x56352a, .455, headY + .37, side * .20, .061, .12, .060, .11)
+      else tip(dark, .447, headY + .52, side * .204, .041, .275, .046, .14)
       for (const x of [-.42, .34]) {
         part(coat, x, .37, side * .205, .139, .34, .126)
         part(fox ? 0x553629 : coat, x + .055, .1, side * .21, .17, .102, .13)
@@ -116,14 +117,14 @@ export function animal(id: Animal) {
       .map(([x,y,z]) => new T.Vector3(x,y,z)))
     mesh(g, 0xb99484, 0, 0, 0, 1, 1, 1, new T.TubeGeometry(tail, 6, .035, 5))
   } else if (fox) {
-    part(coat, -.83, .58, 0, .49, .19, .20).rotation.z = .18
-    part(cream, -1.17, .51, 0, .21, .14, .14).rotation.z = .18
+    part(0xb45425, -1.02, .54, 0, .63, .18, .20).rotation.z = .28
+    part(0xffe6c6, -1.57, .39, 0, .26, .12, .15).rotation.z = .28
   } else if (id === 'X') {
-    part(dark, -.78, .7, 0, .26, .12, .13).rotation.z = -.27
+    part(dark, -.697, .78, 0, .19, .11, .13).rotation.z = -.27
     for (const side of [-1, 1]) {
-      part(cream, .58, .77, side * .19, .19, .17, .10)
+      part(cream, .54, .91, side * .27, .23, .19, .12)
       for (const [x, y] of [[-.35, .76], [-.02, .87], [.23, .64], [-.27, .59]]) {
-        part(0x6a4834, x, y, side * .278, .059, .039, .035)
+        part(0x6a4834, x, y, side * .355, .078, .051, .059)
       }
     }
   } else {

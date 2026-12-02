@@ -14,4 +14,4 @@ html = html
   .replace(script[0], () => '<script type="module">' + js.replace(/<\/script/gi, '<\\/script') + '</script>')
   .replace(style[0], () => '<style>' + css + '</style>')
 html = html.replace('</head>', () => '<!-- Three.js\n' + license + '\n-->\n</head>')
-await writeFile(resolve(process.argv[2] ?? 'dist/EcoLab-F03.html'), html)
+await writeFile(resolve(process.argv[2] ?? 'dist/EcoLab-F03b.html'), html)

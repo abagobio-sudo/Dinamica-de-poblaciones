@@ -54,7 +54,7 @@ export function Dehesa({ current, baseline, selected, onSelect, onFault, motion,
       <label><input type="checkbox" checked={animate} disabled={reduced} onChange={event => onMotion(event.target.checked)} /> Animación decorativa</label>
       {reduced && <small>Movimiento reducido activo.</small>}
     </div>
-    <p className="ecosystem-note">Arrastra para girar, usa el botón secundario para desplazar y la rueda para acercar. Los animales visibles son símbolos a escala fija y no equivalen al censo. Máximo de 12 por grupo. El número de encinas se mantiene y las bellotas indican el recurso disponible.</p>
+    <p className="ecosystem-note">Arrastra para girar, usa el botón secundario para desplazar y la rueda para acercar. Los animales visibles son símbolos, no un censo. La escala es fija y específica de cada especie. Máximo de 12 por grupo. El número de encinas se mantiene y las bellotas indican el recurso disponible.</p>
     <div className="scene-inspector">
       <label>Organismo en la escena<select value={selected} onChange={event => onSelect(event.target.value as StateId)}>
         {states.map(id => <option key={id} value={id}>{organisms[id].name}</option>)}

@@ -1,17 +1,15 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { animals, catalog, detritus, type Animal, type MonthlySample, type StateId } from '../index.ts'
+import { animals, type Animal, type MonthlySample, type StateId } from '../index.ts'
 import { animal, disposeModelMaterials } from './models.ts'
-import { batch, landscape, randomGenerator } from './landscape.ts'
-import { MAX_MODELS, symbolicCount } from './scale.ts'
+import { bake, landscape, randomGenerator } from './landscape.ts'
+import { relief, sites } from './terrain.ts'
+import { MAX_MODELS, symbolicCount, coverFor, acornCount, fungiCount, detritusExtent } from './scale.ts'
 
-const anchors = {
-  C: [-4.7, 3.8, .86], R: [-4.9, -3.4, .94], Z: [4.1, 4.3, 1.04],
-  L: [4, -5.7, 1.06], X: [6.8, -1.1, 1.07],
-} satisfies Record<Animal, [number, number, number]>
+const size = { C: 1.02, R: 1.20, Z: 1.10, L: 1.10, X: 1.13 }
 
 export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, onFault: () => void) {
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
+  const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'low-power' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
   renderer.setClearColor(0xe4e9d8)
   const canvas = renderer.domElement
@@ -29,36 +27,36 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   controls.maxTargetRadius = 10
   controls.zoomToCursor = false
   controls.screenSpacePanning = true
-  const initialPosition = new T.Vector3(19, 22, 28)
-  const initialTarget = new T.Vector3(0, .35, 0)
+  const initialPosition = new T.Vector3(20, 23, 30)
+  const initialTarget = new T.Vector3(0, -.55, 0)
   const ambient = new T.HemisphereLight(0xfff5dc, 0x87906a, 2.45)
   const sun = new T.DirectionalLight(0xffe6bd, 2.35)
   sun.position.set(-11, 18, 8)
   scene.add(ambient, sun)
-  const { grasses, acorns, fungi, litter } = landscape(scene)
+  const palette = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .95 })
+  const { grasses, acorns, fungi, litter } = landscape(scene, palette)
   const ringMaterial = new T.MeshBasicMaterial({ color: 0xffe7a1, side: T.DoubleSide, depthWrite: false })
   const ring = new T.Mesh(new T.RingGeometry(.53, .63, 24), ringMaterial)
   ring.rotation.x = -Math.PI / 2
   ring.visible = false
   scene.add(ring)
   const rng = randomGenerator(87325)
+  const transform = new T.Object3D()
   const populations = animals.map(id => {
-    const [x, z, scale] = anchors[id]
-    const prototype = batch(animal(id))
-    return { id, models: Array.from({ length: MAX_MODELS }, (_, i) => {
-      const model = prototype.clone()
-      const a = i * 2.39996
-      const r = i ? .6 + .69 * Math.sqrt(i) : 0
-      const home = new T.Vector3(x + Math.cos(a) * r, .02, z + Math.sin(a) * r)
-      const yaw = -.48 + (rng() - .5) * 1.75
-      model.position.copy(home)
-      model.rotation.y = yaw
-      model.scale.setScalar(scale * (.9 + rng() * .22))
-      model.userData.group = id
-      model.visible = false
-      scene.add(model)
-      return { model, home, yaw, phase: rng() * Math.PI * 2 }
-    }) }
+    const models = new T.InstancedMesh(bake(animal(id)), palette, MAX_MODELS)
+    models.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    // All instances travel in a small area around known sites; keep raycasting bounds stable.
+    models.boundingSphere = new T.Sphere(new T.Vector3(), 25)
+    models.userData.group = id
+    models.count = 0
+    scene.add(models)
+    return {
+      id, models, position: new T.Vector3(),
+      individuals: sites[id].map(([x, z]) => ({
+        x, z, yaw: rng() * 6.28, scale: size[id] * (.89 + rng() * .22),
+        phase: rng() * 6.28, pace: .73 + rng() * .43,
+      })),
+    }
   })
   let animation = false
   let frame = 0
@@ -68,12 +66,12 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   const detachedCanvas = () => !canvas.isConnected
   function selectAnchor() {
     const selected = populations.find(entry => entry.id === selection)
-    if (!selected?.models[0].model.visible) {
+    if (!selected?.models.count) {
       ring.visible = false
       return
     }
-    const p = selected.models[0].model.position
-    ring.position.set(p.x, .035, p.z)
+    const p = selected.position
+    ring.position.set(p.x, relief(p.x, p.z) + .045, p.z)
     ring.visible = true
   }
   function draw() {
@@ -86,19 +84,42 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
       onFault()
     }
   }
+  function place(t?: number) {
+    for (const { id, models, individuals, position } of populations) {
+      for (let i = 0; i < models.count; i++) {
+        const { x, z, yaw, scale, phase, pace } = individuals[i]
+        const angle = t === undefined ? 0 : t * pace + phase
+        const reach = id === 'L' ? .19 : id === 'R' ? .7 : id === 'C' ? .92 : 1.07
+        // Smooth excursions alternate with brief stationary intervals.
+        const fraction = Math.max(0, Math.min(1, (Math.sin(angle) + .38) / 1.22))
+        const excursion = t === undefined ? 0 : reach * fraction * fraction * (3 - 2 * fraction)
+        const heading = yaw + (t === undefined ? 0 : .46 * Math.sin(angle - .6))
+        const px = x + excursion * Math.cos(yaw)
+        const pz = z + excursion * Math.sin(yaw)
+        const lift = t !== undefined && id === 'C' && fraction > 0 && fraction < 1
+          ? .20 * Math.abs(Math.sin(t * 5 + phase)) : 0
+        transform.position.set(px, relief(px, pz) + .035 + lift, pz)
+        transform.rotation.y = -heading
+        transform.scale.setScalar(scale)
+        transform.updateMatrix()
+        models.setMatrixAt(i, transform.matrix)
+        if (i === 0) position.copy(transform.position)
+      }
+      models.instanceMatrix.needsUpdate = true
+    }
+    selectAnchor()
+  }
+  let previousMotion = 0
   function animate(time: number) {
     if (disposed || !animation) return
-    const t = time / 1000
-    for (const { id, models } of populations) for (const { model, home, yaw, phase } of models) {
-      if (!model.visible) continue
-      model.position.set(home.x + .26 * Math.sin(t * .93 + phase),
-        home.y + (id === 'C' ? .09 : .025) * Math.abs(Math.sin(t * 2.1 + phase)),
-        home.z + .16 * Math.cos(t * .81 + phase))
-      model.rotation.y = yaw + .21 * Math.sin(t * .7 + phase)
+    if (time - previousMotion >= 30) {
+      previousMotion = time
+      const t = time / 1000
+      place(t)
+      grasses.forEach((patch, i) => { patch.rotation.z = .045 * Math.sin(t * 1.8 + i * .61) })
+      draw()
+      canvas.dataset.frameTime = String(performance.now())
     }
-    grasses.forEach((patch, i) => { patch.scale.y = 1 + .052 * Math.sin(t * 2 + i * .61) })
-    selectAnchor()
-    draw()
     frame = requestAnimationFrame(animate)
   }
   function setMotion(value: boolean) {
@@ -107,12 +128,8 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     cancelAnimationFrame(frame)
     if (animation) frame = requestAnimationFrame(animate)
     else {
-      for (const { models } of populations) for (const { model, home, yaw } of models) {
-        model.position.copy(home)
-        model.rotation.y = yaw
-      }
-      grasses.forEach(patch => { patch.scale.y = 1 })
-      selectAnchor()
+      place()
+      grasses.forEach(patch => { patch.rotation.z = 0 })
       draw()
     }
   }
@@ -125,17 +142,25 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
       for (const { id, models } of populations) {
         const count = symbolicCount(id, sample.biomass[id])
         counts[id] = count
-        models.forEach(({ model }, i) => { model.visible = i < count })
+        models.count = count
       }
       canvas.dataset.counts = JSON.stringify(counts)
-      const coverage = (items: T.Group[], amount: number, base: number) => {
-        const count = Math.min(items.length, Math.ceil(items.length * .55 * amount / base))
-        items.forEach((item, index) => { item.visible = index < count })
-      }
-      coverage(grasses, sample.biomass.P, catalog.P.initial)
-      coverage(acorns, sample.biomass.E, catalog.E.initial)
-      coverage(fungi, sample.biomass.D, catalog.D.initial)
-      coverage(litter, sample.biomass.T, detritus.initial)
+      const cover = coverFor(sample.biomass.P)
+      grasses.forEach((item, index) => {
+        item.visible = index < Math.ceil(grasses.length * cover)
+        item.scale.setScalar(.52 + .67 * cover)
+      })
+      const acorn = acornCount(sample.biomass.E)
+      const fungiVisible = fungiCount(sample.biomass.D)
+      const extent = detritusExtent(sample.biomass.T)
+      acorns.forEach((item, index) => { item.visible = index < acorn })
+      fungi.forEach((item, index) => { item.visible = index < fungiVisible })
+      litter.forEach(item => {
+        item.visible = extent > 0
+        item.scale.set(extent, Math.min(1.11, extent), extent)
+      })
+      canvas.dataset.resources = JSON.stringify({ cover, acorn, fungi: fungiVisible, detritus: extent })
+      place(animation ? previousMotion / 1000 : undefined)
     }
     selectAnchor()
     draw()
@@ -166,7 +191,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
       1 - 2 * (event.clientY - bounds.top) / bounds.height,
     ), camera)
     const targets = [
-      ...populations.flatMap(({ models }) => models.map(({ model }) => model)),
+      ...populations.filter(({ models }) => models.count).map(({ models }) => models),
       ...grasses, ...acorns, ...fungi, ...litter,
     ].filter(object => object.visible)
     const hit = raycaster.intersectObjects(targets, true)[0]
@@ -202,6 +227,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     const materials = new Set<T.Material>()
     scene.traverse(object => {
       if (object instanceof T.Mesh) {
+        if (object instanceof T.InstancedMesh) object.dispose()
         geometries.add(object.geometry)
         materials.add(object.material)
       }

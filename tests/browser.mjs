@@ -4,7 +4,8 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { createRequire } from 'node:module'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { symbolicCount } from '../src/scene/scale.ts'
+import { relief } from '../src/scene/terrain.ts'
+import { coverFor, acornCount, fungiCount, detritusExtent, symbolicCount } from '../src/scene/scale.ts'
 import { simulate } from '../src/index.ts'
 import { formatReading, number } from '../src/components/view.ts'
 
@@ -237,6 +238,10 @@ test('F03-01 · escala fija monótona, límite y censo subunitario', () => {
     }
     assert.equal(previous, 12)
   }
+  const initialCounts = ['C', 'R', 'Z', 'L', 'X'].map(id => symbolicCount(id, reference[0].biomass[id]))
+  assert.deepEqual(initialCounts, [8, 10, 4, 3, 2])
+  assert.equal(new Set([coverFor, acornCount, fungiCount, detritusExtent].map(fn => fn(0))).size, 1)
+  assert.ok(Math.max(...[[-8, -6], [9, 4], [0, 6]].map(([x, z]) => relief(x, z))) - relief(0, 6) > .75)
   assert.equal(formatReading(0, 'census'), '0')
   assert.equal(formatReading(.4, 'census'), '<1')
   assert.equal(formatReading(.8, 'census'), '<1')
@@ -248,12 +253,15 @@ test('F03-02 · escena y datos sincronizados, cambios de vista y movimiento deco
     await canvas(page).waitFor()
     await page.getByLabel('Animación decorativa').uncheck()
     await apply(page, 'abundance', 'C', '50')
-    assert.equal(JSON.parse(await canvas(page).getAttribute('data-counts')).C, 3)
+    assert.equal(JSON.parse(await canvas(page).getAttribute('data-counts')).C, symbolicCount('C', 15))
     await seek(page, 36)
     const series = simulate({ kind: 'abundance', group: 'C', factor: .5 })
     assert.equal(await canvas(page).getAttribute('data-month'), '36')
     assert.equal(JSON.parse(await canvas(page).getAttribute('data-counts')).C, symbolicCount('C', series[36].biomass.C))
     assert.equal(await canvas(page).count(), 1)
+    const b = series[36].biomass
+    const resources = JSON.parse(await canvas(page).getAttribute('data-resources'))
+    assert.deepEqual(resources, { cover: coverFor(b.P), acorn: acornCount(b.E), fungi: fungiCount(b.D), detritus: detritusExtent(b.T) })
     await page.getByLabel('Organismo en la escena').selectOption('C')
     await page.getByLabel('Magnitud').selectOption('census')
     const expected = formatReading(series[36].census.C, 'census')
@@ -307,10 +315,10 @@ test('F03-03 · cámara orbital, zoom, desplazamiento, restauración y selecció
     await action(page, 'Restaurar cámara').click()
     assert.equal(await scene.getAttribute('data-camera'), first)
     const camera = new PerspectiveCamera(36, bounds.width / bounds.height, .2, 145)
-    camera.position.set(19, 22, 28)
-    camera.lookAt(0, .35, 0)
+    camera.position.set(20, 23, 30)
+    camera.lookAt(0, -.55, 0)
     camera.updateMatrixWorld()
-    const center = new Vector3(4.1, .69, 4.3).project(camera)
+    const center = new Vector3(3.5, relief(3.5, 4.4) + .62, 4.4).project(camera)
     await scene.click({ position: { x: (center.x + 1) * bounds.width / 2, y: (1 - center.y) * bounds.height / 2 } })
     assert.equal(await page.getByLabel('Grupo de la gráfica').inputValue(), 'Z')
     if (process.env.ECOLAB_CAPTURE) {
@@ -376,13 +384,16 @@ test('F03-06 · muestra de rendimiento en Chrome de este equipo', async () => {
       let previous
       await new Promise(resolve => {
         function frame(time) {
-          if (previous !== undefined) intervals.push(time - previous)
-          previous = time
+          const drawn = Number(document.querySelector('.dehesa-canvas')?.dataset.frameTime)
+          if (Number.isFinite(drawn) && drawn !== previous) {
+            if (previous !== undefined) intervals.push(drawn - previous)
+            previous = drawn
+          }
           if (intervals.length < 24) requestAnimationFrame(frame)
           else resolve()
         }
         requestAnimationFrame(frame)
-        setTimeout(resolve, 4500)
+        setTimeout(resolve, 4600)
       })
       const canvas = document.querySelector('.dehesa-canvas')
       intervals.sort((a, b) => a - b)

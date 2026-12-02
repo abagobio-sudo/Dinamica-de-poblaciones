@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.3.1 · F03b · 2026-12-02
+
+- Dehesa con relieve suave, claros y encinas irregulares. Animales distribuidos entre puntos de descanso y observación.
+- Siluetas diferenciadas de zorro y lince, y desplazamientos decorativos más visibles con pausas.
+- Escalas por especie y reglas independientes para herbáceas, bellotas, descomponedores y detrito.
+- Mallas instanciadas por especie y geometrías combinadas para reducir llamadas de dibujo.
+
 ## 0.3.0 · F03 · 2026-12-02
 
 - Dehesa procedural en Three.js con cámara orbital, selección de organismos y representación sincronizada con el motor.
