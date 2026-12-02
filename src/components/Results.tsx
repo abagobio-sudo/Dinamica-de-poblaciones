@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { groups, states, type MonthlySample, type StateId } from '../index.ts'
-import { isAnimal, number, organisms, valueAt, variation, type Metric } from './view.ts'
+import { formatReading, isAnimal, number, organisms, valueAt, variation, type Metric } from './view.ts'
 
 export interface Comparison {
   reference: readonly MonthlySample[]
@@ -8,8 +8,9 @@ export interface Comparison {
   month: number
 }
 
-export function Chart({ reference, experiment, month, group, onSelect }: Comparison & {
+export function Chart({ reference, experiment, month, group, onSelect, temporary }: Comparison & {
   group: StateId
+  temporary: boolean
   onSelect: (id: StateId) => void
 }) {
   const [preference, setPreference] = useState<Metric>('biomass')
@@ -47,6 +48,7 @@ export function Chart({ reference, experiment, month, group, onSelect }: Compari
     <svg className="chart" viewBox="0 0 744 231" role="img" aria-labelledby="plot-title plot-desc" data-month={month}>
       <title id="plot-title">{organisms[group].name} · {unit}</title>
       <desc id="plot-desc">Comparación de referencia y experimento de 0 a 36 meses. La tabla de la serie mensual contiene los valores de ambas líneas.</desc>
+      {temporary && <rect className="event-band" x={x(6)} y="27" width={x(12) - x(6)} height="164" />}
       {[0, 1, 2, 3, 4].map(tick => <g key={tick}>
         <line x1={x(0)} x2={x(36)} y1={y(interval * tick)} y2={y(interval * tick)} className="gridline" />
         <text x="69" y={y(interval * tick) + 4} textAnchor="end">{number.format(interval * tick)}</text>
@@ -58,7 +60,8 @@ export function Chart({ reference, experiment, month, group, onSelect }: Compari
       <polyline points={points(baseline)} className="series reference-line" />
       <circle cx={x(month)} cy={y(observed[month])} r="5" className="plot-point" />
     </svg>
-    <p className="chart-reading" data-group={group}>Mes {month} · {organisms[group].name} <span>Referencia <b>{number.format(baseline[month])}</b> · Experimento <b>{number.format(observed[month])}</b> {unit}</span></p>
+    {temporary && <p className="event-key small"><i aria-hidden="true" /> Perturbación activa del mes 6 al 12 (excluido)</p>}
+    <p className="chart-reading" data-group={group}>Mes {month} · {organisms[group].name} <span>Referencia <b>{formatReading(baseline[month], metric)}</b> · Experimento <b>{formatReading(observed[month], metric)}</b> {unit}</span></p>
     <details className="disclosure">
       <summary>Ver tabla de la serie mensual</summary>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Serie mensual desplazable">
@@ -66,7 +69,7 @@ export function Chart({ reference, experiment, month, group, onSelect }: Compari
           <caption>{organisms[group].name} · {unit} · meses 0–36</caption>
           <thead><tr><th scope="col">Mes</th><th scope="col">Referencia</th><th scope="col">Experimento</th><th scope="col">Variación</th></tr></thead>
           <tbody>{baseline.map((value, index) => <tr key={index} aria-current={index === month ? 'true' : undefined}>
-            <th scope="row">{index}</th><td>{number.format(value)}</td><td>{number.format(observed[index])}</td><td>{variation(observed[index], value)}</td>
+            <th scope="row">{index}</th><td>{formatReading(value, metric)}</td><td>{formatReading(observed[index], metric)}</td><td>{variation(observed[index], value)}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -91,12 +94,12 @@ export function CensusTable({ baseline, current, group }: {
         <tbody>{[...groups, 'T' as const].map(id => <tr key={id} data-group={id} className={id === group ? 'selected-row' : undefined}>
           <th scope="row">{organisms[id].name}</th>
           <td>{number.format(baseline.biomass[id])}</td><td>{number.format(current.biomass[id])}</td>
-          <td>{isAnimal(id) ? number.format(baseline.census[id]) : '—'}</td>
-          <td>{isAnimal(id) ? number.format(current.census[id]) : '—'}</td>
+          <td>{isAnimal(id) ? formatReading(baseline.census[id], 'census') : '—'}</td>
+          <td>{isAnimal(id) ? formatReading(current.census[id], 'census') : '—'}</td>
           <td>{variation(current.biomass[id], baseline.biomass[id])}</td>
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="muted small">Variación porcentual respecto a la referencia en el mismo mes. El censo es proporcional a la biomasa de cada animal.</p>
+    <p className="muted small">Variación porcentual respecto a la referencia en el mismo mes. El censo es aproximado. Menos de un individuo indica biomasa positiva.</p>
   </section>
 }

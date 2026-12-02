@@ -25,3 +25,12 @@ export type Metric = 'biomass' | 'census'
 export function valueAt(sample: MonthlySample, id: StateId, metric: Metric) {
   return metric === 'census' && isAnimal(id) ? sample.census[id] : sample.biomass[id]
 }
+
+const integer = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 })
+
+export function formatReading(value: number, metric: Metric) {
+  if (metric === 'biomass') return number.format(value)
+  if (value === 0) return '0'
+  if (value < 1) return '<1'
+  return integer.format(value)
+}

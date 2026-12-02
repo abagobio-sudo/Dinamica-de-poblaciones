@@ -1,6 +1,6 @@
 {
-  "name": "ecolab-f02",
-  "version": "0.2.0",
+  "name": "ecolab-f03",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,12 +12,14 @@
   },
   "dependencies": {
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "three": "0.181.2"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
+    "@types/three": "0.181.0",
     "axe-core": "4.11.0",
     "playwright": "1.58.2",
     "typescript": "5.9.3",

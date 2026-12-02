@@ -3,8 +3,10 @@ import { test, before, after } from 'node:test'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { createRequire } from 'node:module'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { symbolicCount } from '../src/scene/scale.ts'
 import { simulate } from '../src/index.ts'
-import { number } from '../src/components/view.ts'
+import { formatReading, number } from '../src/components/view.ts'
 
 const require = createRequire(import.meta.url)
 let browser
@@ -12,9 +14,10 @@ let server
 let url
 
 before(async () => {
-  server = await preview({ preview: { host: '127.0.0.1', port: 4192, strictPort: true } })
-  url = 'http://127.0.0.1:4192/'
+  server = await preview({ preview: { host: '127.0.0.1', port: 4193, strictPort: true } })
+  url = 'http://127.0.0.1:4193/'
   browser = await chromium.launch({
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     ...(process.env.ECOLAB_BROWSER ? { executablePath: process.env.ECOLAB_BROWSER } : {}),
   })
 })
@@ -24,13 +27,15 @@ after(async () => {
   await server?.close()
 })
 
-async function withPage(run, options) {
+async function withPage(run, options, view = '2d') {
   const page = await browser.newPage(options)
+  page.setDefaultTimeout(15000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   try {
     await page.goto(url)
     await page.getByRole('heading', { name: 'Dinámica de poblaciones' }).waitFor()
+    if (view === '2d') await action(page, 'Vista 2D').click()
     await run(page)
     assert.deepEqual(errors, [])
   } finally {
@@ -59,8 +64,8 @@ async function checkRow(page, id, month, series) {
   const cells = row(page, id).locator('td')
   assert.equal(await cells.nth(0).textContent(), number.format(reference[month].biomass[id]))
   assert.equal(await cells.nth(1).textContent(), number.format(series[month].biomass[id]))
-  assert.equal(await cells.nth(2).textContent(), id in reference[month].census ? number.format(reference[month].census[id]) : '—')
-  assert.equal(await cells.nth(3).textContent(), id in series[month].census ? number.format(series[month].census[id]) : '—')
+  assert.equal(await cells.nth(2).textContent(), id in reference[month].census ? formatReading(reference[month].census[id], 'census') : '—')
+  assert.equal(await cells.nth(3).textContent(), id in series[month].census ? formatReading(series[month].census[id], 'census') : '—')
 }
 
 test('FUN01 · reloj, reproducción, cuatro velocidades, pausa, avance y reinicio', async () => {
@@ -78,7 +83,7 @@ test('FUN01 · reloj, reproducción, cuatro velocidades, pausa, avance y reinici
       assert.equal(await activeMonth(page).inputValue(), '1')
       await action(page, 'Reiniciar').click()
       assert.equal(await activeMonth(page).inputValue(), '0')
-      assert.match(await page.getByRole('status').textContent(), /Experimento activo/)
+      assert.match(await page.locator('.timeline [role=status]').textContent(), /Experimento activo/)
     }
     await seek(page, 35)
     await action(page, 'Avanzar un mes').click()
@@ -87,7 +92,7 @@ test('FUN01 · reloj, reproducción, cuatro velocidades, pausa, avance y reinici
     assert.ok(await action(page, '▶ Iniciar').isDisabled())
     await action(page, 'Restaurar referencia').click()
     assert.equal(await activeMonth(page).inputValue(), '0')
-    assert.match(await page.getByRole('status').textContent(), /Escenario de referencia/)
+    assert.match(await page.locator('.timeline [role=status]').textContent(), /Escenario de referencia/)
     await checkRow(page, 'C', 0, reference)
   })
 })
@@ -118,7 +123,7 @@ test('FUN03 · gráfica, panel 2D y ambas tablas comparten mes, grupo y magnitud
     await action(page, 'Ver gráfica de Conejo').click()
     await page.getByLabel('Magnitud').selectOption('census')
     const value = simulate({ kind: 'mortality', group: 'C', extra: 0.15 })[36].census.C
-    const displayed = number.format(value)
+    const displayed = formatReading(value, 'census')
     assert.equal(await page.locator('.chart').getAttribute('data-month'), '36')
     assert.equal(await page.locator('.chart-reading').getAttribute('data-group'), 'C')
     assert.match(await page.locator('.chart-reading').textContent(), /Mes 36.*Conejo/)
@@ -158,6 +163,9 @@ test('ACC01 · experimento completo por teclado y foco visible', async () => {
       }
       assert.fail(`El teclado no alcanzó ${selector}`)
     }
+    await tabTo('.view-switch button:last-child')
+    await page.keyboard.press('Enter')
+    assert.equal(await action(page, 'Vista 2D').getAttribute('aria-pressed'), 'true')
     await tabTo('#variable')
     assert.equal(await page.locator('#variable').evaluate(element => element.matches(':focus-visible')), true)
     assert.equal(await page.locator('#variable').evaluate(element => getComputedStyle(element).outlineWidth), '3px')
@@ -167,14 +175,14 @@ test('ACC01 · experimento completo por teclado y foco visible', async () => {
     await page.keyboard.press('Control+A')
     await page.keyboard.type('0,15')
     await page.keyboard.press('Enter')
-    assert.match(await page.getByRole('status').textContent(), /Mortalidad adicional animal/)
+    assert.match(await page.locator('.timeline [role=status]').textContent(), /Mortalidad adicional animal/)
     await tabTo('.timeline-slider input')
     await page.keyboard.press('End')
     assert.equal(await activeMonth(page).inputValue(), '36')
     await tabTo('#resultados summary')
     await page.keyboard.press('Enter')
     assert.ok(await page.locator('#resultados table').isVisible())
-  })
+  }, { reducedMotion: 'reduce' }, '3d')
 })
 
 test('ACC02 · axe, contraste, estilos de línea y reflujo', async () => {
@@ -203,7 +211,7 @@ test('ACC03 · nombres, estados, tablas semánticas y aviso accesible de error',
     await action(page, 'Aplicar experimento').click()
     assert.match(await page.getByRole('alert').textContent(), /50 y 150/)
     assert.equal(await page.locator('#value').getAttribute('aria-invalid'), 'true')
-    assert.match(await page.getByRole('status').textContent(), /Escenario de referencia/)
+    assert.match(await page.locator('.timeline [role=status]').textContent(), /Escenario de referencia/)
     await apply(page, 'abundance', 'C', '100')
     assert.equal(await page.getByRole('alert').textContent(), '')
     assert.equal(await page.locator('#value').getAttribute('aria-invalid'), 'false')
@@ -213,4 +221,176 @@ test('ACC03 · nombres, estados, tablas semánticas y aviso accesible de error',
     const snapshot = await page.locator('#experiment-title').evaluate(heading => heading.parentElement.parentElement.outerHTML)
     assert.match(snapshot, /role="alert"/)
   })
+})
+
+const canvas = page => page.locator('.dehesa-canvas')
+
+test('F03-01 · escala fija monótona, límite y censo subunitario', () => {
+  for (const id of ['C', 'R', 'Z', 'L', 'X']) {
+    assert.equal(symbolicCount(id, 0), 0)
+    assert.equal(symbolicCount(id, 1e-12), 1)
+    let previous = 0
+    for (let i = 0; i <= 600; i++) {
+      const count = symbolicCount(id, i * reference[0].biomass[id] / 100)
+      assert.ok(count >= previous && count <= 12)
+      previous = count
+    }
+    assert.equal(previous, 12)
+  }
+  assert.equal(formatReading(0, 'census'), '0')
+  assert.equal(formatReading(.4, 'census'), '<1')
+  assert.equal(formatReading(.8, 'census'), '<1')
+  assert.equal(formatReading(8.61, 'census'), '9')
+})
+
+test('F03-02 · escena y datos sincronizados, cambios de vista y movimiento decorativo', async () => {
+  await withPage(async page => {
+    await canvas(page).waitFor()
+    await page.getByLabel('Animación decorativa').uncheck()
+    await apply(page, 'abundance', 'C', '50')
+    assert.equal(JSON.parse(await canvas(page).getAttribute('data-counts')).C, 3)
+    await seek(page, 36)
+    const series = simulate({ kind: 'abundance', group: 'C', factor: .5 })
+    assert.equal(await canvas(page).getAttribute('data-month'), '36')
+    assert.equal(JSON.parse(await canvas(page).getAttribute('data-counts')).C, symbolicCount('C', series[36].biomass.C))
+    assert.equal(await canvas(page).count(), 1)
+    await page.getByLabel('Organismo en la escena').selectOption('C')
+    await page.getByLabel('Magnitud').selectOption('census')
+    const expected = formatReading(series[36].census.C, 'census')
+    assert.equal(await page.locator('.scene-inspector strong').textContent(), expected)
+    assert.equal(await page.locator('.chart-reading b').last().textContent(), expected)
+    await checkRow(page, 'C', 36, series)
+    await action(page, 'Vista 2D').click()
+    assert.equal(await canvas(page).count(), 0)
+    assert.equal(await activeMonth(page).inputValue(), '36')
+    assert.equal(await page.locator('.organism[data-group="C"] .organism-value b').textContent(), expected)
+    await action(page, 'Vista 3D').click()
+    assert.equal(await page.getByLabel('Organismo en la escena').inputValue(), 'C')
+    assert.equal(await page.getByLabel('Animación decorativa').isChecked(), false)
+    await page.getByLabel('Animación decorativa').check()
+    await page.waitForTimeout(330)
+    await page.getByLabel('Animación decorativa').uncheck()
+    assert.equal(await activeMonth(page).inputValue(), '36')
+    await checkRow(page, 'C', 36, series)
+    await apply(page, 'mortality', 'C', '0,15')
+    assert.equal(await page.locator('.event-band').count(), 1)
+    assert.match(await page.locator('.event-key').textContent(), /6 al 12/)
+    await action(page, 'Restaurar referencia').click()
+    assert.equal(await page.locator('.event-band').count(), 0)
+  }, { viewport: { width: 1440, height: 1000 } }, '3d')
+})
+
+test('F03-03 · cámara orbital, zoom, desplazamiento, restauración y selección por puntero', async () => {
+  await withPage(async page => {
+    const scene = canvas(page)
+    await scene.waitFor()
+    const first = await scene.getAttribute('data-camera')
+    assert.ok(first)
+    const bounds = await scene.boundingBox()
+    const midX = bounds.x + bounds.width / 2
+    const midY = bounds.y + bounds.height / 2
+    await page.mouse.move(midX, midY)
+    await page.mouse.down()
+    await page.mouse.move(midX + 85, midY + 45, { steps: 5 })
+    await page.mouse.up()
+    const rotated = await scene.getAttribute('data-camera')
+    assert.notDeepEqual(rotated, first)
+    await page.mouse.move(midX, midY)
+    await page.mouse.down({ button: 'right' })
+    await page.mouse.move(midX - 40, midY + 20, { steps: 5 })
+    await page.mouse.up({ button: 'right' })
+    const panned = await scene.getAttribute('data-camera')
+    assert.notDeepEqual(panned, rotated)
+    await page.mouse.move(midX, midY)
+    await page.mouse.wheel(0, -180)
+    await page.waitForFunction(previous => document.querySelector('.dehesa-canvas')?.dataset.camera !== previous, panned)
+    await action(page, 'Restaurar cámara').click()
+    assert.equal(await scene.getAttribute('data-camera'), first)
+    const camera = new PerspectiveCamera(36, bounds.width / bounds.height, .2, 145)
+    camera.position.set(19, 22, 28)
+    camera.lookAt(0, .35, 0)
+    camera.updateMatrixWorld()
+    const center = new Vector3(4.1, .69, 4.3).project(camera)
+    await scene.click({ position: { x: (center.x + 1) * bounds.width / 2, y: (1 - center.y) * bounds.height / 2 } })
+    assert.equal(await page.getByLabel('Grupo de la gráfica').inputValue(), 'Z')
+    if (process.env.ECOLAB_CAPTURE) {
+      await scene.screenshot({ path: process.env.ECOLAB_CAPTURE })
+    }
+  }, { viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce' }, '3d')
+})
+
+test('F03-04 · inicialización sin WebGL y pérdida del contexto en uso', async () => {
+  const page = await browser.newPage()
+  try {
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        return type.startsWith('webgl') ? null : getContext.call(this, type, ...args)
+      }
+    })
+    await page.goto(url)
+    await page.locator('.graphics-notice').waitFor()
+    assert.equal(await action(page, 'Vista 2D').getAttribute('aria-pressed'), 'true')
+    assert.equal(await canvas(page).count(), 0)
+  } finally {
+    await page.close()
+  }
+  await withPage(async page => {
+    await apply(page, 'abundance', 'C', '50')
+    await seek(page, 12)
+    await canvas(page).evaluate(el => el.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    await page.locator('.graphics-notice').waitFor()
+    assert.equal(await activeMonth(page).inputValue(), '12')
+    assert.equal(await action(page, 'Vista 2D').getAttribute('aria-pressed'), 'true')
+    assert.equal(await canvas(page).count(), 0)
+    await checkRow(page, 'C', 12, simulate({ kind: 'abundance', group: 'C', factor: .5 }))
+  }, undefined, '3d')
+})
+
+test('F03-05 · preferencia reducida y cambio a 2D mediante teclado', async () => {
+  await withPage(async page => {
+    assert.equal(await page.locator('.scene-host').getAttribute('data-motion'), 'stopped')
+    assert.equal(await page.getByLabel('Animación decorativa').isDisabled(), true)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.waitForFunction(() => document.querySelector('.scene-host')?.dataset.motion === 'active')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForFunction(() => document.querySelector('.scene-host')?.dataset.motion === 'stopped')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    for (let i = 0; i < 10; i++) {
+      if (await action(page, 'Vista 2D').evaluate(el => document.activeElement === el)) break
+      await page.keyboard.press('Tab')
+    }
+    assert.ok(await action(page, 'Vista 2D').evaluate(el => document.activeElement === el))
+    await page.keyboard.press('Enter')
+    assert.equal(await action(page, 'Vista 2D').getAttribute('aria-pressed'), 'true')
+    assert.equal(await canvas(page).count(), 0)
+  }, { reducedMotion: 'reduce' }, '3d')
+})
+
+test('F03-06 · muestra de rendimiento en Chrome de este equipo', async () => {
+  await withPage(async page => {
+    await canvas(page).waitFor()
+    const sample = await page.evaluate(async () => {
+      const intervals = []
+      let previous
+      await new Promise(resolve => {
+        function frame(time) {
+          if (previous !== undefined) intervals.push(time - previous)
+          previous = time
+          if (intervals.length < 24) requestAnimationFrame(frame)
+          else resolve()
+        }
+        requestAnimationFrame(frame)
+        setTimeout(resolve, 4500)
+      })
+      const canvas = document.querySelector('.dehesa-canvas')
+      intervals.sort((a, b) => a - b)
+      return { samples: intervals.length, fps: 1000 / intervals[Math.floor(intervals.length / 2)],
+        calls: Number(canvas.dataset.drawCalls), triangles: Number(canvas.dataset.triangles),
+        width: canvas.width, height: canvas.height }
+    })
+    assert.ok(sample.fps > 0 && sample.calls > 0 && sample.triangles > 0)
+    console.log('Muestra WebGL', JSON.stringify(sample))
+  }, { viewport: { width: 1440, height: 1050 } }, '3d')
 })

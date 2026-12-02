@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { simulate, type Experiment, type StateId } from '../index.ts'
 import { Ecosystem, FoodWeb } from './Ecosystem.tsx'
 import ExperimentForm, { describe } from './ExperimentForm.tsx'
+import { Dehesa } from './Dehesa.tsx'
 import { CensusTable, Chart } from './Results.tsx'
 
 const reference = simulate()
@@ -14,6 +15,10 @@ export default function App() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [group, setGroup] = useState<StateId>('C')
+  const [view, setView] = useState<'3d' | '2d'>('3d')
+  const [graphicsFault, setGraphicsFault] = useState(false)
+  const [motion, setMotion] = useState(true)
+  const fallback = useCallback(() => { setGraphicsFault(true); setView('2d') }, [])
   const series = experiment?.series ?? reference
   const running = playing && month < lastMonth
 
@@ -41,9 +46,16 @@ export default function App() {
     <main id="contenido" tabIndex={-1} className="shell">
       <div className="page-title">
         <div><h1>Dinámica de poblaciones</h1><p>Explora cómo responde una red trófica mediterránea a un cambio ecológico.</p></div>
+        <div className="view-switch" role="group" aria-label="Vista del ecosistema">
+          <button type="button" aria-pressed={view === '3d'} disabled={graphicsFault} onClick={() => setView('3d')}>Vista 3D</button>
+          <button type="button" aria-pressed={view === '2d'} onClick={() => setView('2d')}>Vista 2D</button>
+        </div>
       </div>
+      {graphicsFault && <p className="graphics-notice" role="status">WebGL no está disponible. EcoLab continúa en la vista 2D.</p>}
       <div className="workspace">
-        <Ecosystem baseline={reference[month]} current={series[month]} selected={group} onSelect={setGroup} />
+        {view === '3d'
+          ? <Dehesa baseline={reference[month]} current={series[month]} selected={group} onSelect={setGroup} onFault={fallback} motion={motion} onMotion={setMotion} />
+          : <Ecosystem baseline={reference[month]} current={series[month]} selected={group} onSelect={setGroup} />}
         <ExperimentForm onApply={event => {
           const calculated = simulate(event)
           setExperiment({ event, series: calculated })
@@ -79,8 +91,11 @@ export default function App() {
           ? `Experimento activo · ${describe(experiment.event)} · ${experiment.event.kind === 'abundance' ? 'Mes 0' : 'Meses 6 a 12 (excluido)'}`
           : 'Escenario de referencia · Sin modificación aplicada'}</p>
       </section>
-      <Chart reference={reference} experiment={series} month={month} group={group} onSelect={setGroup} />
-      <CensusTable baseline={reference[month]} current={series[month]} group={group} />
+      <div className="results-layout">
+        <Chart reference={reference} experiment={series} month={month} group={group} onSelect={setGroup}
+          temporary={Boolean(experiment && experiment.event.kind !== 'abundance')} />
+        <CensusTable baseline={reference[month]} current={series[month]} group={group} />
+      </div>
       <FoodWeb />
       <section id="ayuda" className="card help" aria-labelledby="help-title">
         <h2 id="help-title">Cómo usar EcoLab</h2>
@@ -89,7 +104,7 @@ export default function App() {
           <li>Inicia la reproducción, avanza mes a mes o usa el control de mes activo. Reiniciar conserva el experimento. Restaurar referencia elimina la modificación.</li>
           <li>Elige un grupo para comparar las curvas o consulta las tablas. La biomasa seca se mide en kg/km² y los censos animales son estimaciones para 100 km² virtuales.</li>
         </ol>
-        <p>La capacidad K representa el límite del recurso en el crecimiento logístico. La mortalidad adicional se expresa por mes. El coeficiente a modifica la intensidad del consumo.</p>
+        <p>La capacidad K representa el límite del recurso en el crecimiento logístico. La mortalidad adicional se expresa por mes. El coeficiente a regula la intensidad de consumo vegetal, depredación animal o consumo de detrito, según el enlace.</p>
         <p>Los parámetros son didácticos y la red es parcial. Las simulaciones ilustran el modelo matemático.</p>
       </section>
     </main>

@@ -9,7 +9,9 @@ if (!script || !style) throw new Error('Ejecuta npm run build antes de generar l
 
 const js = await readFile(resolve(directory, script[1]), 'utf8')
 const css = await readFile(resolve(directory, style[1]), 'utf8')
+const license = await readFile(resolve('src/scene/THREE-LICENSE.txt'), 'utf8')
 html = html
   .replace(script[0], () => '<script type="module">' + js.replace(/<\/script/gi, '<\\/script') + '</script>')
   .replace(style[0], () => '<style>' + css + '</style>')
-await writeFile(resolve(process.argv[2] ?? 'dist/EcoLab-F02.html'), html)
+html = html.replace('</head>', () => '<!-- Three.js\n' + license + '\n-->\n</head>')
+await writeFile(resolve(process.argv[2] ?? 'dist/EcoLab-F03.html'), html)

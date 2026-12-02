@@ -1,5 +1,5 @@
 import { groups, links, type MonthlySample, type StateId } from '../index.ts'
-import { isAnimal, number, organisms, valueAt, variation } from './view.ts'
+import { formatReading, isAnimal, number, organisms, valueAt, variation } from './view.ts'
 
 export function Ecosystem({ baseline, current, selected, onSelect }: {
   baseline: MonthlySample
@@ -22,7 +22,7 @@ export function Ecosystem({ baseline, current, selected, onSelect }: {
           aria-label={`Ver gráfica de ${name}`} onClick={() => onSelect(id)}>
           <span className="organism-icon" aria-hidden="true">{icon}</span>
           <span className="organism-info"><strong>{name}</strong><span>{role}</span></span>
-          <span className="organism-value"><b>{number.format(value)}</b><span>{metric === 'census' ? 'ind. estimados' : 'kg/km²'}</span></span>
+          <span className="organism-value"><b>{formatReading(value, metric)}</b><span>{metric === 'census' ? 'ind. estimados' : 'kg/km²'}</span></span>
           <span className="indicator" aria-hidden="true"><i style={{ width: `${Math.min(100, value / reference * 50)}%` }} /></span>
           <span className="change">{variation(value, reference)}</span>
         </button>

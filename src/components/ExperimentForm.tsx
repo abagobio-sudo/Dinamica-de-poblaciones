@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { animals, links, producers, type Animal, type Experiment, type LinkId, type Producer } from '../index.ts'
-import { organisms } from './view.ts'
+import { isAnimal, organisms } from './view.ts'
 
 const controls = {
   abundance: 'Abundancia animal inicial',
   resources: 'Capacidad de recursos vegetales (K)',
   mortality: 'Mortalidad adicional animal',
-  predation: 'Coeficiente de depredación (a)',
+  predation: 'Coeficiente de consumo por enlace (a)',
 }
 
 export function describe(event: Experiment) {
@@ -31,7 +31,7 @@ export default function ExperimentForm({ onApply }: { onApply: (event: Experimen
   const unit = mortality ? 'mes⁻¹' : '%'
   const parsed = Number(value.trim().replace(',', '.'))
   const targets = kind === 'predation' ? links.map(link => ({
-    id: link.id, label: `${organisms[link.resource].name} → ${organisms[link.consumer].name}`,
+    id: link.id, label: `${organisms[link.resource].name} → ${organisms[link.consumer].name} · ${link.resource === 'T' ? 'consumo de detrito' : isAnimal(link.resource) ? 'depredación' : 'consumo vegetal'}`,
   })) : (kind === 'resources' ? producers : animals).map(id => ({ id, label: organisms[id].name }))
 
   function apply(event: FormEvent<HTMLFormElement>) {

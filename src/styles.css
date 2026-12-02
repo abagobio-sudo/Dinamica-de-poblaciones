@@ -144,3 +144,33 @@ footer .shell { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding-block:
 @media (max-width: 540px) {
   .network { display: none; }
 }
+.page-title { display: flex; justify-content: space-between; align-items: flex-end; gap: .75rem; flex-wrap: wrap; }
+.view-switch { display: flex; gap: .3rem; padding: .25rem; border: 1px solid var(--line); background: #e8eee1; border-radius: .75rem; }
+.view-switch button { background: transparent; border-color: transparent; }
+.view-switch button[aria-pressed="true"] { background: var(--forest); color: white; }
+.graphics-notice { padding: .65rem .85rem; background: #f7edda; border-radius: .55rem; margin-bottom: .75rem; }
+.scene-host { height: clamp(280px, 32vw, 435px); margin-top: .75rem; overflow: hidden; border-radius: .72rem; background: #e4e9d8; }
+.dehesa-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.dehesa-canvas:active { cursor: grabbing; }
+.scene-tools, .scene-inspector, .symbol-key { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .75rem; margin-top: .6rem; }
+.scene-tools label { display: inline-flex; gap: .4rem; align-items: center; font-size: .88rem; }
+.scene-tools button, .symbol-key button { min-height: 2rem; padding: .3rem .6rem; font-size: .84rem; }
+.scene-inspector { padding-top: .6rem; border-top: 1px solid #779083; font-size: .88rem; }
+.scene-inspector label { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.scene-inspector select { min-height: 2rem; }
+.symbol-key { gap: .35rem; }
+.symbol-key button { background: #e5ecdf; }
+.symbol-key button[aria-pressed="true"] { background: #f6e5ad; box-shadow: inset 0 0 0 2px #79552c; }
+.symbol-key b { margin-left: .2rem; }
+.dehesa :focus-visible { outline-color: #fff4c9; }
+.results-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.event-band { fill: #f3e7c7; }
+.event-key { display: flex; align-items: baseline; gap: .35rem; color: var(--muted); }
+.event-key i { width: .75rem; height: .75rem; background: #f3e7c7; border: 1px solid #876b3d; flex: none; }
+@media (min-width: 1200px) {
+  .results-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .98fr); align-items: start; }
+  .results-layout th, .results-layout td { padding-inline: .35rem; }
+}
+@media (max-width: 540px) {
+  .scene-host { height: 260px; }
+}

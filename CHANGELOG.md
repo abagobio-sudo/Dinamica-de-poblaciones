@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.3.0 · F03 · 2026-12-02
+
+- Dehesa procedural en Three.js con cámara orbital, selección de organismos y representación sincronizada con el motor.
+- Alternancia entre 3D y 2D, recuperación tras fallo WebGL y control de movimiento decorativo.
+- Censos enteros aproximados, intervalo de perturbación en gráficas y terminología por tipo de enlace.
+- Pruebas F03 en navegador y registro de recursos locales y licencias.
+
 ## 0.2.0 · F02 · 2026-12-02
 
 - Aplicación React 2D con panel del ecosistema, formulario de experimentos y controles temporales.
