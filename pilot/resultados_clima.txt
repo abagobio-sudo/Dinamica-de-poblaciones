@@ -1,0 +1,30 @@
+referencia convergencia 0%
+6 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+18 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+30 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+60 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+sequia convergencia 3.7421905e-08%
+6 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+18 agua 42.0 variacion % P E C R Z L X D [-10.6  -9.8  -1.3  -1.7  -0.1  -0.1  -0.1  -0.4]
+30 agua 32.1 variacion % P E C R Z L X D [-26.6 -22.9  -8.1 -10.   -1.3  -1.2  -0.7  -3.7]
+60 agua 80.0 variacion % P E C R Z L X D [-14.1  -8.1 -25.2 -27.9 -13.9 -12.6  -8.6 -14.8]
+calor convergencia 1.8069394e-08%
+6 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+18 agua 66.7 variacion % P E C R Z L X D [-4.1 -4.  -0.6 -0.9 -0.1 -0.1 -0.  -0.2]
+30 agua 66.7 variacion % P E C R Z L X D [-7.5 -7.  -2.6 -3.6 -0.5 -0.5 -0.3 -1.3]
+60 agua 80.0 variacion % P E C R Z L X D [-3.5 -2.1 -7.3 -9.  -4.3 -4.  -2.4 -4.2]
+lluvia convergencia 4.9862867e-08%
+6 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+18 agua 88.9 variacion % P E C R Z L X D [2.5 2.6 0.4 0.6 0.  0.  0.  0.1]
+30 agua 88.9 variacion % P E C R Z L X D [4.6 4.4 1.5 2.2 0.3 0.3 0.2 0.8]
+60 agua 80.0 variacion % P E C R Z L X D [2.  1.2 4.4 5.8 2.6 2.4 1.4 2.5]
+sequia_calor_exploratorio convergencia 7.3437315e-08%
+6 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+18 agua 23.0 variacion % P E C R Z L X D [-21.4 -18.1  -2.9  -3.5  -0.2  -0.2  -0.1  -1. ]
+30 agua 17.3 variacion % P E C R Z L X D [-43.5 -34.9 -15.9 -17.7  -2.6  -2.3  -1.6  -7.4]
+60 agua 80.0 variacion % P E C R Z L X D [-25.  -13.2 -42.8 -43.1 -24.5 -21.5 -16.5 -26.2]
+sequia_persistente convergencia 8.4842309e-10%
+6 agua 80.0 variacion % P E C R Z L X D [0. 0. 0. 0. 0. 0. 0. 0.]
+18 agua 42.0 variacion % P E C R Z L X D [-10.6  -9.8  -1.3  -1.7  -0.1  -0.1  -0.1  -0.4]
+30 agua 32.1 variacion % P E C R Z L X D [-26.6 -22.9  -8.1 -10.   -1.3  -1.2  -0.7  -3.7]
+60 agua 28.7 variacion % P E C R Z L X D [-46.  -36.7 -40.2 -44.5 -18.3 -16.7 -11.6 -23.7]
