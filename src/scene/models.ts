@@ -4,13 +4,13 @@ import type { Animal } from '../index.ts'
 const sphere = new T.IcosahedronGeometry(1, 1)
 const rough = new T.IcosahedronGeometry(1, 0)
 const cone = new T.ConeGeometry(1, 1, 6)
-const materials = new Map<number, T.MeshStandardMaterial>()
+const materials = new Map<number, T.MeshLambertMaterial>()
 
 export function mesh(parent: T.Object3D, color: number, x: number, y: number, z: number,
   sx: number, sy: number, sz: number, geometry: T.BufferGeometry = sphere) {
   let material = materials.get(color)
   if (!material) {
-    material = new T.MeshStandardMaterial({ color, roughness: 0.96, flatShading: true })
+    material = new T.MeshLambertMaterial({ color, flatShading: true })
     materials.set(color, material)
   }
   const part = new T.Mesh(geometry, material)
@@ -29,10 +29,10 @@ export function acorn(parent: T.Object3D, x: number, y: number, z: number, scale
   mesh(parent, 0x564532, x, y + .11 * scale, z, .2 * scale, .12 * scale, .19 * scale)
 }
 
-export function tuft(parent: T.Object3D, x: number, z: number, scale: number, color: number) {
+export function tuft(parent: T.Object3D, x: number, z: number, scale: number, color: number, height = 0) {
   const size = .56 * scale
   for (let i = -1; i <= 1; i++) {
-    const blade = mesh(parent, color, x + i * .12 * scale, size / 2, z, .12 * scale, size, .11 * scale, cone)
+    const blade = mesh(parent, color, x + i * .12 * scale, height + size / 2, z, .12 * scale, size, .11 * scale, cone)
     blade.rotation.z = -i * .34
   }
 }
@@ -61,7 +61,7 @@ export function rock(parent: T.Object3D, x: number, z: number, size: number, ton
 export function animal(id: Animal) {
   const g = new T.Group()
   const part = (c: number, x: number, y: number, z: number, a: number, b: number, d: number) =>
-    mesh(g, c, x, y, z, a, b, d)
+    mesh(g, c, x, y, z, a, b, d, Math.max(a, b, d) < .20 ? rough : sphere)
   const tip = (c: number, x: number, y: number, z: number, a: number, b: number, d: number, tilt: number) => {
     mesh(g, c, x, y, z, a, b, d, cone).rotation.z = tilt
   }
@@ -71,7 +71,6 @@ export function animal(id: Animal) {
     part(0xe4cf9e, .19, .62, 0, .29, .46, .32)
     part(0xb78f59, .08, 1.12, 0, .34, .34, .4)
     for (const side of [-1, 1]) {
-      part(0x765238, -.08, .68, side * .31, .34, .39, .13)
       part(0xffedc8, .31, 1.11, side * .155, .13, .235, .21)
       part(dark, .408, 1.14, side * .17, .044, .049, .043)
       part(0x644d34, .08, .15, side * .16, .18, .066, .098)
@@ -131,4 +130,12 @@ export function animal(id: Animal) {
     part(cream, -.57, .54, 0, .2, .19, .17)
   }
   return g
+}
+
+export function owlWing(side: number) {
+  const wing = new T.Group()
+  mesh(wing, 0x876044, -.06, 0, .36 * side, .39, .085, .45, rough)
+  mesh(wing, 0xaa8060, -.26, -.018, .80 * side, .34, .067, .41, rough)
+  mesh(wing, 0x634732, -.46, -.036, 1.07 * side, .27, .061, .31, rough)
+  return wing
 }

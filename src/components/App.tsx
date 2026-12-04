@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { simulate, type Experiment, type StateId } from '../index.ts'
+import { groups, simulate, type Experiment, type StateId } from '../index.ts'
 import { Ecosystem, FoodWeb } from './Ecosystem.tsx'
 import ExperimentForm, { describe } from './ExperimentForm.tsx'
 import { Dehesa } from './Dehesa.tsx'
+import { formatReading, isAnimal, organisms, valueAt, variation } from './view.ts'
 import { CensusTable, Chart } from './Results.tsx'
 
 const reference = simulate()
@@ -18,6 +19,8 @@ export default function App() {
   const [view, setView] = useState<'3d' | '2d'>('3d')
   const [graphicsFault, setGraphicsFault] = useState(false)
   const [motion, setMotion] = useState(true)
+  const [projection, setProjection] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
   const fallback = useCallback(() => { setGraphicsFault(true); setView('2d') }, [])
   const series = experiment?.series ?? reference
   const running = playing && month < lastMonth
@@ -27,6 +30,22 @@ export default function App() {
     const timer = window.setTimeout(() => setMonth(current => Math.min(current + 1, lastMonth)), 1000 / speed)
     return () => window.clearTimeout(timer)
   }, [running, month, speed])
+
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+
+  async function toggleProjection() {
+    if (projection && document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
+    setProjection(!projection)
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    else void document.getElementById('contenido')?.requestFullscreen?.().catch(() => undefined)
+  }
 
   function restart() {
     setPlaying(false)
@@ -43,9 +62,13 @@ export default function App() {
         </nav>
       </div>
     </header>
-    <main id="contenido" tabIndex={-1} className="shell">
+    <main id="contenido" tabIndex={-1} className={projection ? "shell projection" : "shell"}>
       <div className="page-title">
         <div><h1>Dinámica de poblaciones</h1><p>Explora cómo responde una red trófica mediterránea a un cambio ecológico.</p></div>
+        <div className="presentation-actions">
+          <button type="button" onClick={toggleProjection}>{projection ? 'Salir de proyección' : 'Modo proyección'}</button>
+          {projection && <button type="button" onClick={toggleFullscreen}>{fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}</button>}
+        </div>
         <div className="view-switch" role="group" aria-label="Vista del ecosistema">
           <button type="button" aria-pressed={view === '3d'} disabled={graphicsFault} onClick={() => setView('3d')}>Vista 3D</button>
           <button type="button" aria-pressed={view === '2d'} onClick={() => setView('2d')}>Vista 2D</button>
@@ -91,6 +114,18 @@ export default function App() {
           ? `Experimento activo · ${describe(experiment.event)} · ${experiment.event.kind === 'abundance' ? 'Mes 0' : 'Meses 6 a 12 (excluido)'}`
           : 'Escenario de referencia · Sin modificación aplicada'}</p>
       </section>
+      {projection && <section className="projection-summary" aria-label="Resumen de poblaciones">
+        {groups.map(id => {
+          const metric = isAnimal(id) ? 'census' : 'biomass'
+          const actual = valueAt(series[month], id, metric)
+          const base = valueAt(reference[month], id, metric)
+          return <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>
+            <strong>{organisms[id].name}</strong>
+            <b>{formatReading(actual, metric)} <small>{metric === 'census' ? 'ind.' : 'kg/km²'}</small></b>
+            <span>{formatReading(base, metric)} ref. · {variation(actual, base)}</span>
+          </button>
+        })}
+      </section>}
       <div className="results-layout">
         <Chart reference={reference} experiment={series} month={month} group={group} onSelect={setGroup}
           temporary={Boolean(experiment && experiment.event.kind !== 'abundance')} />

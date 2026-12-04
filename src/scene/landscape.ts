@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { acorn, mesh, oak, rock, tuft } from './models.ts'
-import { groves, relief, trail } from './terrain.ts'
+import { dryPoint, pond, shore, stand } from './biome.ts'
+import { groves, LAND_DEPTH, LAND_WIDTH, relief, trail } from './terrain.ts'
 
 export function randomGenerator(seed: number) {
   return () => {
@@ -18,9 +19,9 @@ export function bake(group: T.Group) {
     if (!(object instanceof T.Mesh)) return
     const geometry = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone()
     geometry.applyMatrix4(object.matrixWorld)
-    const { r, g, b } = (object.material as T.MeshStandardMaterial).color
+    const { r, g, b } = (object.material as T.MeshLambertMaterial).color
     const colors = new Float32Array(geometry.getAttribute('position').count * 3)
-    for (let i = 0; i < colors.length; i += 3) colors.set([r, g, b], i)
+    for (let i = 0; i < colors.length; i += 3) { colors[i] = r; colors[i + 1] = g; colors[i + 2] = b }
     geometry.setAttribute('color', new T.BufferAttribute(colors, 3))
     pieces.push(geometry)
   })
@@ -30,49 +31,124 @@ export function bake(group: T.Group) {
   return geometry
 }
 
-export function landscape(scene: T.Scene, palette: T.Material) {
+export function landscape(scene: T.Group, palette: T.Material) {
   const rng = randomGenerator(395819)
-  const ground = new T.PlaneGeometry(33, 27, 38, 32)
+  const ground = new T.PlaneGeometry(LAND_WIDTH, LAND_DEPTH, 90, 82)
   ground.rotateX(-Math.PI / 2)
   const surface = ground.toNonIndexed()
   ground.dispose()
   const color = new T.Color()
   const position = surface.getAttribute('position')
   const colors: number[] = []
+  const outside = new T.Color(0x879a68)
   for (let i = 0; i < position.count; i += 3) {
     const x = position.getX(i)
     const z = position.getZ(i)
-    const path = Math.abs(z - trail(x)) < .63 + .23 * Math.cos(x * .35)
-    color.setHex(path ? 0xb99e74 : 0x879458)
-    color.multiplyScalar(.90 + rng() * .16 + Math.sin(x * .27 + z * .5) * .075)
+    const bank = shore(x, z)
+    const woodland = Math.sin(x * .22 + z * .13) + .55 * Math.cos(z * .31 - x * .14)
+    const forest = woodland < -.12 || z < -15
+    const elevation = relief(x, z)
+    color.setHex(bank < 1.16 ? 0xb2a679 : elevation > 7 ? 0x768b79 : forest ? 0x6a8859 : 0x9cad65)
+    color.multiplyScalar(.95 + rng() * .105 + Math.sin(x * .27 + z * .5) * .055)
     for (let j = 0; j < 3; j++) {
       const index = i + j
       position.setY(index, relief(position.getX(index), position.getZ(index)))
-      colors.push(color.r, color.g, color.b)
+      const margin = Math.min(LAND_WIDTH / 2 - Math.abs(position.getX(index)), LAND_DEPTH / 2 - Math.abs(position.getZ(index)))
+      const blend = Math.max(0, Math.min(1, margin / 2.8))
+      colors.push(outside.r + (color.r - outside.r) * blend,
+        outside.g + (color.g - outside.g) * blend, outside.b + (color.b - outside.b) * blend)
     }
   }
   surface.computeVertexNormals()
   surface.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   scene.add(new T.Mesh(surface, palette))
-  const base = new T.Mesh(new T.BoxGeometry(33, .85, 27), new T.MeshStandardMaterial({ color: 0x806747 }))
-  base.position.y = -.43
-  scene.add(base)
+  const lakeVertices: number[] = []
+  const lakeColors: number[] = []
+  const lakeSegments = 48
+  const waterPoint = (i: number, radius: number) => {
+    const angle = i * 2 * Math.PI / lakeSegments
+    const irregularity = 1 + .11 * Math.sin(3 * angle) + .065 * Math.cos(5 * angle)
+    return [pond.x + pond.rx * radius * irregularity * Math.cos(angle), pond.level,
+      pond.z + pond.rz * radius * irregularity * Math.sin(angle)]
+  }
+  for (let i = 0; i < lakeSegments; i++) {
+    lakeVertices.push(...waterPoint(i, 0), ...waterPoint(i + 1, .77), ...waterPoint(i, .77))
+    lakeVertices.push(...waterPoint(i, .77), ...waterPoint(i + 1, .77), ...waterPoint(i, 1.12))
+    lakeVertices.push(...waterPoint(i, 1.12), ...waterPoint(i + 1, .77), ...waterPoint(i + 1, 1.12))
+    for (const tint of [0x367f86, 0x3c8c91, 0x478f91, 0x478f91, 0x478f91, 0x65a39a, 0x65a39a, 0x478f91, 0x65a39a]) {
+      color.setHex(tint)
+      lakeColors.push(color.r, color.g, color.b)
+    }
+  }
+  const water = new T.BufferGeometry()
+  water.setAttribute('position', new T.Float32BufferAttribute(lakeVertices, 3))
+  water.setAttribute('color', new T.Float32BufferAttribute(lakeColors, 3))
+  const waterMesh = new T.Mesh(water, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))
+  scene.add(waterMesh)
 
   const decor = new T.Group()
-  for (const [x, z, scale] of groves) {
+  const path = new T.PlaneGeometry(68, 2, 100, 2)
+  const pathPoints = path.getAttribute('position')
+  for (let i = 0; i < pathPoints.count; i++) {
+    const x = pathPoints.getX(i)
+    const width = .61 + .13 * Math.sin(x * .46) + .08 * Math.cos(x * 1.75)
+    const z = trail(x) - pathPoints.getY(i) * width
+    pathPoints.setXYZ(i, x, relief(x, z) + .046, z)
+  }
+  path.computeVertexNormals()
+  mesh(decor, 0xb7a177, 0, 0, 0, 1, 1, 1, path)
+  for (const [x, z, size] of [[12.2,3.8,1.3],[11.3,4.52,.98],[13.2,4.5,.87],[12.25,5.25,.62],[10.45,3.53,.61]]) {
+    const boulder = new T.Group()
+    rock(boulder, 0, 0, size, size > .9 ? 0x9d9a83 : 0xb0a38c)
+    boulder.position.set(x, relief(x,z), z)
+    boulder.rotation.y = z
+    decor.add(boulder)
+  }
+  const shadow = new T.CircleGeometry(1, 11)
+  shadow.rotateX(-Math.PI / 2)
+  const addShade = (x: number, z: number, scale: number) => {
+    const patch = shadow.clone()
+    const vertices = patch.getAttribute('position')
+    for (let i = 0; i < vertices.count; i++) {
+      const px = x + .56 * scale + vertices.getX(i) * 1.54 * scale
+      const pz = z + .30 * scale + vertices.getZ(i) * 1.03 * scale
+      vertices.setXYZ(i, px, relief(px, pz) + .038, pz)
+    }
+    patch.computeVertexNormals()
+    mesh(decor, 0x6a8454, 0, 0, 0, 1, 1, 1, patch)
+  }
+  for (const [gx, gz, scale] of groves) {
+    const [x, z] = dryPoint(gx, gz)
     const stand = new T.Group()
     oak(stand, 0, 0, scale)
+    stand.scale.set(.74, 1.13, .74)
     stand.position.set(x, relief(x, z), z)
     stand.rotation.y = rng() * 6.28
     decor.add(stand)
+    addShade(x, z, scale)
   }
-  for (let i = 0; i < 32; i++) {
+  for (const [x, z, scale, kind] of [
+    [-15,-5,.93,'pine'], [-14,-9,1.18,'pine'], [-10,-11,1.07,'pine'], [-4.3,-8.4,.91,'pine'],
+    [-2.8,-11.3,1.34,'pine'], [2.4,-9.6,.96,'pine'], [8.7,-10.7,.98,'pine'], [12.4,-8.6,1.08,'pine'],
+    [14.2,-4.2,1.05,'cypress'], [10.8,-3.3,.91,'cypress'], [14.4,1.8,.93,'strawberry'],
+    [11.2,8.35,1,'strawberry'], [-11.6,1.2,.91,'strawberry'], [-13.65,7.7,.84,'strawberry'],
+    [-2.2,8.9,.72,'strawberry'], [-1.6,-7.2,.64,'strawberry'],
+  ] as const) {
+    const tree = new T.Group()
+    stand(tree, kind, rng() * 6.28)
+    tree.scale.set(scale * .74, scale * 1.13, scale * .74)
+    tree.position.set(x, relief(x, z), z)
+    decor.add(tree)
+    addShade(x, z, scale)
+  }
+  for (let i = 0; i < 36; i++) {
     const x = (rng() - .5) * 31
     const z = (rng() - .5) * 25
-    if (Math.abs(z - trail(x)) < .8) continue
+    if (Math.abs(z - trail(x)) < .8 || shore(x, z) < 1.02) continue
     const stand = new T.Group()
     rock(stand, 0, 0, .16 + rng() * .57, i % 2 ? 0xaa9e85 : 0x908571)
     stand.position.set(x, relief(x, z), z)
+    stand.scale.set(.8, 1, .8)
     decor.add(stand)
   }
   for (const [x,z,r] of [[-13,6,3], [13,-9,4], [-13,-9,2.4], [14,9,2.7]]) {
@@ -82,17 +158,67 @@ export function landscape(scene: T.Scene, palette: T.Material) {
       mesh(decor, i % 2 ? 0xa19257 : 0x687d4d, a, relief(a, b) + .23, b, .75,.43,.63)
     }
   }
+  for (let i = 0; i < 36; i++) {
+    const x = 1.3 + rng() * 8.6
+    const z = 2.8 + rng() * 5.2
+    const y = relief(x, z)
+    tuft(decor, x, z, .47, 0x668555, y)
+    mesh(decor, i % 2 ? 0xf3cb72 : 0xe9dfbf, x, y + .24, z, .114,.072,.100)
+  }
+  for (let i = 0; i < 25; i++) {
+    const angle = .9 + rng() * 5.4
+    const [x, z] = dryPoint(pond.x + Math.cos(angle) * 2, pond.z + Math.sin(angle) * 2)
+    tuft(decor, x, z, .84 + rng() * .58, 0x6e8f4e, relief(x,z))
+  }
   scene.add(new T.Mesh(bake(decor), palette))
+  // Batch by sector so areas outside the camera can be culled as a unit.
+  const outskirts = [
+    [-20, -11, 8, 8], [-2, -18, 12, 4], [19, -10, 9, 8],
+    [-23, 9, 6, 9], [22, 10, 8, 9], [2, 18, 14, 5],
+    [-19, -25, 11, 5], [12, -25, 12, 5],
+  ]
+  outskirts.forEach(([cx, cz, width, depth], zone) => {
+    const sector = new T.Group()
+    for (let i = 0; i < 13; i++) {
+      const x = cx + (rng() - .5) * 2 * width
+      const z = cz + (rng() - .5) * 2 * depth
+      if (Math.abs(x) < 14 && Math.abs(z) < 12 || Math.abs(z - trail(x)) < 1.2 || shore(x,z) < 1.2) continue
+      const y = relief(x,z)
+      const plant = new T.Group()
+      if (i % 3 === 0) {
+        stand(plant, zone < 3 || zone > 5 ? 'pine' : 'strawberry', rng() * 6.28)
+        const height = .7 + rng() * .57
+        plant.scale.set(.73 * height, height, .73 * height)
+      } else if (i % 3 === 1) {
+        rock(plant, 0, 0, .35 + rng() * .69, 0x9d9a83)
+      } else {
+        mesh(plant, 0x72885a, 0, .29, 0, .64, .44, .54)
+        tuft(plant, .65, .25, .75, 0x829557)
+        tuft(plant, -.60, -.22, .58, 0x6d874f)
+      }
+      plant.position.set(x,y,z)
+      sector.add(plant)
+    }
+    if (sector.children.length) scene.add(new T.Mesh(bake(sector), palette))
+  })
 
   const grasses: T.Mesh[] = []
   for (let i = 0; i < 38; i++) {
     const patch = new T.Group()
-    const x = (rng() - .5) * 29
+    let x = (rng() - .5) * 29
     let z = (rng() - .5) * 22
     if (Math.abs(z - trail(x)) < 1.65) z += 2.45
-    for (let j = 0; j < 5; j++) tuft(patch, (rng() - .5) * 1.8, (rng() - .5) * 1.5, .52 + rng() * 1.0,
+    ;[x, z] = dryPoint(x, z)
+    for (let j = 0; j < 4; j++) tuft(patch, (rng() - .5) * 1.8, (rng() - .5) * 1.5, .52 + rng() * 1.0,
       [0x587542, 0x939c54, 0x647942][i % 3])
-    const cluster = new T.Mesh(bake(patch), palette)
+    const detail = bake(patch)
+    const silhouette = new T.Group()
+    tuft(silhouette, -.35, 0, .84, 0x647942)
+    tuft(silhouette, .42, .24, .69, 0x7d8f4c)
+    const simplified = bake(silhouette)
+    const cluster = new T.Mesh(simplified, palette)
+    cluster.userData.detail = detail
+    cluster.userData.simplified = simplified
     cluster.position.set(x, relief(x, z), z)
     cluster.userData.group = 'P'
     grasses.push(cluster)
@@ -105,8 +231,7 @@ export function landscape(scene: T.Scene, palette: T.Material) {
   for (let i = 0; i < 16; i++) {
     const a = new T.Group()
     const [x, z] = groves[i % groves.length]
-    const ax = x + .65 + rng() * 1.1
-    const az = z + .45 + rng() * 1.1
+    const [ax, az] = dryPoint(x + .65 + rng() * 1.1, z + .45 + rng() * 1.1)
     acorn(a, 0, .15, 0, 1.45)
     const acornMesh = new T.Mesh(bake(a), palette)
     acornMesh.position.set(ax, relief(ax, az), az)
@@ -115,8 +240,7 @@ export function landscape(scene: T.Scene, palette: T.Material) {
     scene.add(acornMesh)
     if (i >= 12) continue
     const d = new T.Group()
-    const fx = i % 2 ? -10.6 + (rng() - .5) * 2.9 : 8.2 + (rng() - .5) * 2.7
-    const fz = i % 2 ? 8.2 + rng() * 2.1 : 8.8 + rng() * 1.8
+    const [fx, fz] = dryPoint(i % 2 ? -10.6 + (rng() - .5) * 2.9 : 8.2 + (rng() - .5) * 2.7, 9.1 + rng() * 1.8)
     mesh(d, 0xd0b27a, 0, .21, 0, .07, .22, .067)
     mesh(d, i % 2 ? 0xb1774e : 0xd4a15b, 0, .39, 0, .19, .11, .18)
     mesh(d, 0x756842, .17, .08, .24, .10,.08,.08)
@@ -126,8 +250,7 @@ export function landscape(scene: T.Scene, palette: T.Material) {
     fungi.push(mushroom)
     scene.add(mushroom)
     const t = new T.Group()
-    const tx = -1.7 + (rng() - .5) * 3.8
-    const tz = 9.25 + (rng() - .5) * 2.3
+    const [tx, tz] = dryPoint(-1.7 + (rng() - .5) * 3.8, 9.25 + (rng() - .5) * 2.3)
     for (let n = 0; n < 3; n++) {
       const leaf = mesh(t, n % 2 ? 0xa4783f : 0x795133, (rng() - .5) * .8, .055, (rng() - .5) * .8, .23,.058,.13)
       leaf.rotation.y = rng() * 6.28
@@ -138,5 +261,5 @@ export function landscape(scene: T.Scene, palette: T.Material) {
     litter.push(leaves)
     scene.add(leaves)
   }
-  return { grasses, acorns, fungi, litter }
+  return { grasses, acorns, fungi, litter, waterMesh }
 }

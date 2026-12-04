@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animals, states, type MonthlySample, type StateId } from '../index.ts'
 import { symbolicCount } from '../scene/scale.ts'
-import { mountScene } from '../scene/renderer.ts'
+import { mountScene, type SceneQuality } from '../scene/renderer.ts'
 import { formatReading, isAnimal, organisms, valueAt, variation } from './view.ts'
 
 export function Dehesa({ current, baseline, selected, onSelect, onFault, motion, onMotion }: {
@@ -16,6 +16,7 @@ export function Dehesa({ current, baseline, selected, onSelect, onFault, motion,
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<ReturnType<typeof mountScene> | undefined>(undefined)
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [quality, setQuality] = useState<SceneQuality>('auto')
   const animate = motion && !reduced
 
   useEffect(() => {
@@ -39,22 +40,27 @@ export function Dehesa({ current, baseline, selected, onSelect, onFault, motion,
   useEffect(() => { scene.current?.update(current, selected) }, [current, selected])
   useEffect(() => { scene.current?.setMotion(animate) }, [animate])
 
+  useEffect(() => { scene.current?.setQuality(quality) }, [quality])
+
   const metric = isAnimal(selected) ? 'census' : 'biomass'
   const reading = valueAt(current, selected, metric)
   const baselineReading = valueAt(baseline, selected, metric)
 
   return <section className="ecosystem dehesa" aria-labelledby="ecosystem-title">
     <div className="ecosystem-head">
-      <div className="panel-title"><span className="eyebrow">ECOSISTEMA MEDITERRÁNEO</span><h2 id="ecosystem-title">Dehesa en 3D</h2></div>
+      <div className="panel-title"><span className="eyebrow">ECOSISTEMA MEDITERRÁNEO</span><h2 id="ecosystem-title">Bosque mediterráneo</h2></div>
       <span className="month-chip">Mes {current.month} / 36</span>
     </div>
     <div className="scene-host" ref={host} data-motion={animate ? 'active' : 'stopped'} />
     <div className="scene-tools">
       <button type="button" onClick={() => scene.current?.restore()}>Restaurar cámara</button>
       <label><input type="checkbox" checked={animate} disabled={reduced} onChange={event => onMotion(event.target.checked)} /> Animación decorativa</label>
+      <label>Calidad <select value={quality} onChange={event => setQuality(event.target.value as SceneQuality)}>
+        <option value="auto">Automática</option><option value="low">Baja</option><option value="high">Alta</option>
+      </select></label>
       {reduced && <small>Movimiento reducido activo.</small>}
     </div>
-    <p className="ecosystem-note">Arrastra para girar, usa el botón secundario para desplazar y la rueda para acercar. Los animales visibles son símbolos, no un censo. La escala es fija y específica de cada especie. Máximo de 12 por grupo. El número de encinas se mantiene y las bellotas indican el recurso disponible.</p>
+    <p className="ecosystem-note">Arrastra para girar y usa la rueda para acercarte. Pulsa sobre un animal para ver sus datos. Los modelos usan una escala fija por especie. Consulta los censos estimados en la tabla.</p>
     <div className="scene-inspector">
       <label>Organismo en la escena<select value={selected} onChange={event => onSelect(event.target.value as StateId)}>
         {states.map(id => <option key={id} value={id}>{organisms[id].name}</option>)}

@@ -1,5 +1,24 @@
 # Cambios
 
+## 0.4.1 · F04a2 · 2026-12-04
+
+- Vista isométrica inicial más cercana, paneo ampliado y límites orbitales ajustados.
+- Valle continuo con sendero extendido, arbolado disperso, nuevas localizaciones de animales y crestas conectadas al relieve.
+- Verificación de cámara, proyección y regresiones científicas.
+
+## 0.4.0 · F04a · 2026-12-04
+
+- Terreno ampliado y exploración isométrica. Vuelo procedural de lechuzas y movimientos diferenciados por especie.
+- Modo proyección con pantalla completa, controles temporales y comparación de ocho grupos.
+- Calidad configurable, resolución adaptativa, detalle vegetal por distancia de cámara y pausa fuera de vista.
+- Contrato de escena para W y biomasa vegetal con el motor D02 v0.3.
+
+## 0.3.2 · F03c · 2026-12-02
+
+- Bosque mediterráneo con laguna, ribera, arbolado mixto, claro florido, sendero y colinas.
+- Cámara ortográfica con órbita y zoom acotados, iluminación cálida y sombras de suelo.
+- Materiales Lambert, geometría simplificada y agrupación de elementos decorativos.
+
 ## 0.3.1 · F03b · 2026-12-02
 
 - Dehesa con relieve suave, claros y encinas irregulares. Animales distribuidos entre puntos de descanso y observación.

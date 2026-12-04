@@ -3,7 +3,9 @@ import { test, before, after } from 'node:test'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { createRequire } from 'node:module'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { OrthographicCamera, Vector3 } from 'three'
+import { movement } from '../src/scene/motion.ts'
+import { WORLD_SCALE, waterHeight } from '../src/scene/environment.ts'
 import { relief } from '../src/scene/terrain.ts'
 import { coverFor, acornCount, fungiCount, detritusExtent, symbolicCount } from '../src/scene/scale.ts'
 import { simulate } from '../src/index.ts'
@@ -314,11 +316,12 @@ test('F03-03 · cámara orbital, zoom, desplazamiento, restauración y selecció
     await page.waitForFunction(previous => document.querySelector('.dehesa-canvas')?.dataset.camera !== previous, panned)
     await action(page, 'Restaurar cámara').click()
     assert.equal(await scene.getAttribute('data-camera'), first)
-    const camera = new PerspectiveCamera(36, bounds.width / bounds.height, .2, 145)
-    camera.position.set(20, 23, 30)
-    camera.lookAt(0, -.55, 0)
+    const horizontal = 17.6 * bounds.width / bounds.height
+    const camera = new OrthographicCamera(-horizontal, horizontal, 17.6, -17.6, .2, 345)
+    camera.position.set(29, 41, 52)
+    camera.lookAt(-3.2, .8, -4.8)
     camera.updateMatrixWorld()
-    const center = new Vector3(3.5, relief(3.5, 4.4) + .62, 4.4).project(camera)
+    const center = new Vector3(3.5 * WORLD_SCALE, relief(3.5, 4.4) + .86, 4.4 * WORLD_SCALE).project(camera)
     await scene.click({ position: { x: (center.x + 1) * bounds.width / 2, y: (1 - center.y) * bounds.height / 2 } })
     assert.equal(await page.getByLabel('Grupo de la gráfica').inputValue(), 'Z')
     if (process.env.ECOLAB_CAPTURE) {
@@ -404,4 +407,64 @@ test('F03-06 · muestra de rendimiento en Chrome de este equipo', async () => {
     assert.ok(sample.fps > 0 && sample.calls > 0 && sample.triangles > 0)
     console.log('Muestra WebGL', JSON.stringify(sample))
   }, { viewport: { width: 1440, height: 1050 } }, '3d')
+})
+
+test('F04a · vuelo articulado: posada, aleteo, planeo y retorno', () => {
+  assert.equal(movement('L', 0, 0).mode, 'posada')
+  assert.equal(movement('L', 6, 0).mode, 'aleteo')
+  assert.equal(movement('L', 10, 0).mode, 'planeo')
+  assert.ok(movement('L', 10, 0).height > 2)
+  assert.notEqual(movement('L', 6, 0).wing, movement('L', 6.1, 0).wing)
+  assert.equal(movement('L', 18, 0).height, 0)
+  assert.ok(Math.abs(WORLD_SCALE ** 2 - 5) < 1e-12)
+  assert.equal(waterHeight(), .19)
+  assert.ok(waterHeight(0) < waterHeight(.8) && waterHeight(.8) < waterHeight(1))
+  assert.throws(() => waterHeight(-.1), RangeError)
+})
+
+test('F04a · proyección, controles visibles, pantalla completa y reflujo', async () => {
+  await withPage(async page => {
+    await apply(page, 'abundance', 'C', '50')
+    await seek(page, 8)
+    await action(page, 'Modo proyección').click()
+    const summary = page.getByRole('region', {name:'Resumen de poblaciones'})
+    assert.equal(await summary.getByRole('button').count(), 8)
+    for (const [width, height] of [[1280,720],[1920,1080]]) {
+      await page.setViewportSize({width,height})
+      for (const name of ['Salir de proyección','Avanzar un mes','Reiniciar','Pausar']) {
+        const rect = await action(page,name).boundingBox()
+        assert.ok(rect && rect.y >= 0 && rect.y + rect.height <= height, name)
+      }
+      assert.equal(await page.locator('#contenido').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+    }
+    await action(page, 'Avanzar un mes').click()
+    assert.equal(await activeMonth(page).inputValue(), '9')
+    await action(page, 'Pantalla completa').click()
+    await action(page, 'Salir de pantalla completa').waitFor()
+    assert.ok(await page.evaluate(() => Boolean(document.fullscreenElement)))
+    await action(page, 'Salir de pantalla completa').click()
+    await page.setViewportSize({width: 640,height: 520})
+    await page.addStyleTag({content:'html { font-size: 32px }'})
+    assert.equal(await page.locator('#contenido').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+    await action(page, 'Salir de proyección').click()
+    assert.equal(await activeMonth(page).inputValue(), '9')
+    assert.match(await page.locator('.timeline [role=status]').textContent(), /Experimento activo/)
+  }, {viewport: {width:1280,height:720}, reducedMotion:'reduce'})
+})
+
+test('F04a · calidad ajustable y pausa de animación fuera del encuadre', async () => {
+  await withPage(async page => {
+    const scene = canvas(page)
+    await scene.waitFor()
+    const quality = page.getByLabel('Calidad')
+    await quality.selectOption('low')
+    const low = await scene.getAttribute('width')
+    await quality.selectOption('high')
+    assert.ok(Number(await scene.getAttribute('width')) > Number(low))
+    await page.evaluate(() => window.scrollTo(0,document.body.scrollHeight))
+    await page.waitForTimeout(360)
+    const last = await scene.getAttribute('data-frame-time')
+    await page.waitForTimeout(420)
+    assert.equal(await scene.getAttribute('data-frame-time'), last)
+  }, {viewport:{width:1440,height:1000}}, '3d')
 })
