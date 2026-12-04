@@ -1,3 +1,7 @@
+﻿# F04a3 · 4 de diciembre de 2026
+
+Controles unitarios para cinco poblaciones iniciales con evolución conjunta mediante el integrador existente. Lectura inmediata del censo en la escena. Órbita ampliada, desplazamiento horizontal, botones de giro y zoom y nueva paleta de ribera y bosque.
+
 # Cambios
 
 ## 0.4.1 · F04a2 · 2026-12-04

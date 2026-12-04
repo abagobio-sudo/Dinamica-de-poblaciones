@@ -1,0 +1,26 @@
+﻿✔ FUN01 · reloj, reproducción, cuatro velocidades, pausa, avance y reinicio (5138.6082ms)
+✔ FUN02 · cuatro tipos de intervención, reemplazo de experimento y referencia (4263.5835ms)
+✔ FUN03 · gráfica, panel 2D y ambas tablas comparten mes, grupo y magnitud (2567.9899ms)
+✔ FUN04 · unidades, ocho grupos, detrito y siete enlaces D02 (1591.2653ms)
+✔ ACC01 · experimento completo por teclado y foco visible (2812.8072ms)
+✔ ACC02 · axe, contraste, estilos de línea y reflujo (2241.8422ms)
+✔ ACC03 · nombres, estados, tablas semánticas y aviso accesible de error (2200.1162ms)
+✔ F03-01 · escala fija monótona, límite y censo subunitario (2.6923ms)
+✔ F03-02 · escena y datos sincronizados, cambios de vista y movimiento decorativo (4385.4164ms)
+✔ F03-03 · cámara orbital, zoom, desplazamiento, restauración y selección por puntero (1985.5716ms)
+✔ F03-04 · inicialización sin WebGL y pérdida del contexto en uso (3049.3051ms)
+✔ F03-05 · preferencia reducida y cambio a 2D mediante teclado (2370.7702ms)
+Muestra WebGL {"samples":24,"fps":17.301038076556708,"calls":65,"triangles":68845,"width":722,"height":384}
+✔ F03-06 · muestra de rendimiento en Chrome de este equipo (3011.0805ms)
+✔ F04a · vuelo articulado: posada, aleteo, planeo y retorno (1.0079ms)
+✔ F04a · proyección, controles visibles, pantalla completa y reflujo (3853.7031ms)
+✔ F04a · calidad ajustable y pausa de animación fuera del encuadre (2597.7301ms)
+✔ Interacción directa · cinco grupos, censo, modelos, proyección y evolución (4534.0501ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46860.4613
