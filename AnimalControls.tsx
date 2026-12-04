@@ -1,25 +1,18 @@
-﻿import { animals, type Animal, type MonthlySample } from '../index.ts'
-import { formatReading, organisms } from './view.ts'
+import { animals, type Animal, type MonthlySample } from '../index.ts'
+import { referenceUnits, symbolicCount } from '../data/units.ts'
+import { organisms, variation } from './view.ts'
 
-export const noEdits = { C: 0, R: 0, Z: 0, L: 0, X: 0 }
-export type Edits = Record<Animal, number>
-
-export function AnimalControls({ edits, reference, onEdit }: {
-  edits: Edits
-  reference: MonthlySample
-  onEdit: (id: Animal, direction: number) => void
-}) {
-  return <section className="card animal-controls" aria-labelledby="direct-heading">
-    <span className="eyebrow">MODO BÁSICO</span><h2 id="direct-heading">Ajusta los animales</h2>
-    <p>Cada pulsación añade o quita un individuo en el mes 0. Después, avanza el tiempo para observar su efecto.</p>
-    {animals.map(id => {
-      const name = organisms[id].name
-      const limit = Math.floor(reference.census[id] / 2)
-      return <div key={id} className="animal-row">
-        <div><strong>{name}</strong><small>Mes 0 · {formatReading(reference.census[id] + edits[id], 'census')} ind.</small></div>
-        {[-1, 1].map(direction => <button key={direction} type="button" aria-label={(direction > 0 ? 'Añadir ' : 'Quitar ') + name}
-          disabled={Math.abs(edits[id] + direction) > limit} onClick={() => onEdit(id, direction)}>{direction > 0 ? '+' : '−'}</button>)}
-      </div>
-    })}
+export function AnimalControls({units, current, baseline, onEdit}:{
+  units:Readonly<Record<Animal,number>>; current:MonthlySample; baseline:MonthlySample
+  onEdit:(id:Animal,direction:number)=>void
+}){
+  return <section className="population-dock" aria-label="Poblaciones animales">
+    {animals.map(id=><div className="population" key={id} data-group={id}>
+      <div className="population-title"><span aria-hidden="true">{organisms[id].icon}</span><strong>{organisms[id].name}</strong></div>
+      <div className="stepper"><button aria-label={'Quitar '+organisms[id].name} disabled={units[id]<1} onClick={()=>onEdit(id,-1)}>−</button>
+      <b aria-label="Figuras visibles">{symbolicCount(id,current.biomass[id])}</b>
+      <button aria-label={'Añadir '+organisms[id].name} disabled={units[id]+1>2*referenceUnits[id]} onClick={()=>onEdit(id,1)}>+</button></div>
+      <small>{variation(current.biomass[id],baseline.biomass[id])} vs. referencia</small>
+    </div>)}
   </section>
 }

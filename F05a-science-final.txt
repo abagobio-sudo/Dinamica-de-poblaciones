@@ -1,0 +1,20 @@
+﻿
+> ecolab-f05a@0.5.0 test
+> vitest run
+
+
+ RUN  v4.0.8 C:/Users/abago/Documents/Codex/2026-12-02/quie/work/EcoLab-F05a
+
+ ✓ tests/initial-animals.test.ts (2 tests) 280ms
+ ✓ tests/units.test.ts (1 test) 1187ms
+   ✓ Cada unidad modifica exactamente su biomasa y se dibuja por una sola regla  1185ms
+ ✓ tests/science.test.ts (7 tests) 7128ms
+   ✓ SCI03 · convergencia mensual con mitad de paso  927ms
+   ✓ SCI05 · dominio didáctico, estados válidos y eventos en meses exactos  5232ms
+   ✓ SCI06 · igualdad exacta al repetir y referencia independiente  600ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  12:47:47
+   Duration  7.63s (transform 256ms, setup 0ms, collect 390ms, tests 8.59s, environment 0ms, prepare 46ms)
+

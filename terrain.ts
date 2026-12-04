@@ -1,23 +1,22 @@
 import type { Animal } from '../index.ts'
 import { shore } from './biome.ts'
 
-export const LAND_WIDTH = 104
-export const LAND_DEPTH = 94
+export const LAND_WIDTH = 42
+export const LAND_DEPTH = 34
 
 export function trail(x: number) {
   return -.9 + Math.sin(x * .19) * 2.35 + .045 * x
 }
 
 export function relief(x: number, z: number) {
-  const shoulder = 1.23 * Math.exp(-((x + 8) ** 2 / 42 + (z + 6) ** 2 / 33))
-  const knoll = 1.06 * Math.exp(-((x - 9) ** 2 / 27 + (z - 4) ** 2 / 40))
+  const shoulder = 2.3 * Math.exp(-((x + 8) ** 2 / 42 + (z + 6) ** 2 / 33))
+  const knoll = 2.6 * Math.exp(-((x - 9) ** 2 / 27 + (z - 4) ** 2 / 40))
   const hollow = .33 * Math.exp(-((x + 1) ** 2 / 30 + (z - 6) ** 2 / 24))
   const ridge = (cx: number, cz: number, width: number, depth: number, height: number) =>
     height * Math.exp(-((x - cx) ** 2 / width + (z - cz) ** 2 / depth))
   const slopes = ridge(-24, -23, 218, 112, 5.4) + ridge(20, -23, 159, 134, 5.1)
     + ridge(-24, 13, 135, 120, 2.4) + ridge(25, 16, 113, 127, 3.2)
-  const mountains = ridge(-31, -42, 250, 58, 12) + ridge(-9, -38, 104, 77, 9.5)
-    + ridge(11, -43, 123, 108, 13.4) + ridge(30, -37, 135, 81, 10.1)
+  const mountains = ridge(5, -14, 63, 23, 3.25) + ridge(-17, 0, 35, 92, 1.8)
   const upland = Math.max(.05, .49 + shoulder + knoll - hollow + slopes + mountains + .26 * Math.sin(x * .38 + z * .23))
   const bank = Math.max(0, Math.min(1, (shore(x, z) - .76) / .56))
   const eased = bank * bank * (3 - 2 * bank)

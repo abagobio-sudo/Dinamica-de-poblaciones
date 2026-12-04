@@ -1,4 +1,4 @@
-﻿import * as T from 'three'
+import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { acorn, mesh, oak, rock, tuft } from './models.ts'
 import { dryPoint, pond, shore, stand } from './biome.ts'
@@ -32,27 +32,25 @@ export function bake(group: T.Group) {
 }
 
 export function landscape(scene: T.Group, palette: T.Material) {
+  const obstacles: { x: number; z: number; radius: number }[] = []
   const rng = randomGenerator(395819)
-  const ground = new T.PlaneGeometry(LAND_WIDTH, LAND_DEPTH, 90, 82)
+  const ground = new T.PlaneGeometry(LAND_WIDTH, LAND_DEPTH, 80, 68)
   ground.rotateX(-Math.PI / 2)
   const surface = ground.toNonIndexed()
   ground.dispose()
   const color = new T.Color()
   const position = surface.getAttribute('position')
   const colors: number[] = []
+  const meadow=new T.Color(0xb5c96b), sand=new T.Color(0xd2c388)
   const outside = new T.Color(0x879a68)
   for (let i = 0; i < position.count; i += 3) {
-    const x = position.getX(i)
-    const z = position.getZ(i)
-    const bank = shore(x, z)
-    const woodland = Math.sin(x * .22 + z * .13) + .55 * Math.cos(z * .31 - x * .14)
-    const forest = woodland < -.12 || z < -15
-    const elevation = relief(x, z)
-    color.setHex(bank < 1.16 ? 0xb2a679 : elevation > 7 ? 0x64817c : forest ? 0x59855a : 0xa4b95d)
-    color.multiplyScalar(.95 + rng() * .105 + Math.sin(x * .27 + z * .5) * .055)
     for (let j = 0; j < 3; j++) {
-      const index = i + j
-      position.setY(index, relief(position.getX(index), position.getZ(index)))
+      const index=i+j, x=position.getX(index), z=position.getZ(index), bank=shore(x,z), y=relief(x,z)
+      const woodland=Math.sin(x*.22+z*.13)+.55*Math.cos(z*.31-x*.14)
+      color.setHex(0x63945c).lerp(meadow,T.MathUtils.smoothstep(woodland,-.65,.62))
+      color.lerp(sand,1-T.MathUtils.smoothstep(bank,.98,1.42))
+      color.multiplyScalar(.98+.055*Math.sin(x*.94+z*.5))
+      position.setY(index,y)
       const margin = Math.min(LAND_WIDTH / 2 - Math.abs(position.getX(index)), LAND_DEPTH / 2 - Math.abs(position.getZ(index)))
       const blend = Math.max(0, Math.min(1, margin / 2.8))
       colors.push(outside.r + (color.r - outside.r) * blend,
@@ -62,6 +60,29 @@ export function landscape(scene: T.Group, palette: T.Material) {
   surface.computeVertexNormals()
   surface.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   scene.add(new T.Mesh(surface, palette))
+  // Three exposed soil horizons follow the same heights as the land mesh at its edges.
+  const sides: number[] = [], tones: number[] = []
+  const corners = [[-21,-17],[21,-17],[21,17],[-21,17]]
+  for (let edge = 0; edge < 4; edge++) {
+    const [x,z] = corners[edge], [tx,tz] = corners[(edge+1)%4]
+    const divisions = edge%2 ? 68 : 80
+    for (let i=0; i<divisions; i++) {
+      const a=i/divisions, b=(i+1)/divisions
+      const ax=x+(tx-x)*a, az=z+(tz-z)*a, bx=x+(tx-x)*b, bz=z+(tz-z)*b
+      const levels=(x:number,z:number)=>[relief(x,z),relief(x,z)-.35,-1.15+.22*Math.sin(x*.48+z*.25),-2.65]
+      const la=levels(ax,az), lb=levels(bx,bz)
+      for(let j=0;j<3;j++){
+        sides.push(ax,la[j],az,bx,lb[j],bz,ax,la[j+1],az, bx,lb[j],bz,bx,lb[j+1],bz,ax,la[j+1],az)
+        color.setHex([0x789244,0xc99468,0x986c51][j])
+        for(let v=0;v<6;v++) tones.push(color.r,color.g,color.b)
+      }
+    }
+  }
+  const bankMesh=new T.BufferGeometry()
+  bankMesh.setAttribute('position',new T.Float32BufferAttribute(sides,3))
+  bankMesh.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  bankMesh.computeVertexNormals()
+  scene.add(new T.Mesh(bankMesh,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
   const lakeVertices: number[] = []
   const lakeColors: number[] = []
   const lakeSegments = 48
@@ -87,7 +108,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
   scene.add(waterMesh)
 
   const decor = new T.Group()
-  const path = new T.PlaneGeometry(68, 2, 100, 2)
+  const path = new T.PlaneGeometry(LAND_WIDTH, 2, 100, 2)
   const pathPoints = path.getAttribute('position')
   for (let i = 0; i < pathPoints.count; i++) {
     const x = pathPoints.getX(i)
@@ -102,6 +123,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
     rock(boulder, 0, 0, size, size > .9 ? 0x9d9a83 : 0xb0a38c)
     boulder.position.set(x, relief(x,z), z)
     boulder.rotation.y = z
+    obstacles.push({x: x as number,z:z as number,radius:size as number})
     decor.add(boulder)
   }
   const shadow = new T.CircleGeometry(1, 11)
@@ -125,6 +147,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
     stand.position.set(x, relief(x, z), z)
     stand.rotation.y = rng() * 6.28
     decor.add(stand)
+    obstacles.push({x,z,radius:scale*.72})
     addShade(x, z, scale)
   }
   for (const [x, z, scale, kind] of [
@@ -138,6 +161,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
     stand(tree, kind, rng() * 6.28)
     tree.scale.set(scale * .74, scale * 1.13, scale * .74)
     tree.position.set(x, relief(x, z), z)
+    obstacles.push({x,z,radius:scale*.72})
     decor.add(tree)
     addShade(x, z, scale)
   }
@@ -148,6 +172,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
     const stand = new T.Group()
     rock(stand, 0, 0, .16 + rng() * .57, i % 2 ? 0xaa9e85 : 0x908571)
     stand.position.set(x, relief(x, z), z)
+    obstacles.push({x,z,radius:.65})
     stand.scale.set(.8, 1, .8)
     decor.add(stand)
   }
@@ -155,6 +180,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
     for (let i = 0; i < 7; i++) {
       const a = x + (rng() - .5) * r
       const b = z + (rng() - .5) * r
+      obstacles.push({x:a,z:b,radius:.72})
       mesh(decor, i % 2 ? 0xa19257 : 0x687d4d, a, relief(a, b) + .23, b, .75,.43,.63)
     }
   }
@@ -170,13 +196,24 @@ export function landscape(scene: T.Group, palette: T.Material) {
     const [x, z] = dryPoint(pond.x + Math.cos(angle) * 2, pond.z + Math.sin(angle) * 2)
     tuft(decor, x, z, .84 + rng() * .58, 0x6e8f4e, relief(x,z))
   }
+  // Flowering meadows, shoreline reeds and pale ripples are baked with the terrain props.
+  for (let i=0;i<195;i++) {
+    const x=(rng()-.5)*40,z=(rng()-.5)*32
+    if(shore(x,z)<1.15 || Math.abs(z-trail(x))<1) continue
+    const y=relief(x,z)
+    tuft(decor,x,z,.45+rng()*.7,[0x58874b,0x8eac45,0x77994c][i%3],y)
+    if(i%3===0) for(let j=0;j<3;j++)
+      mesh(decor,[0xffd457,0xf1b7a3,0xf8f2cd][i%7%3],x+j*.13,y+.22,z+Math.sin(j)*.18,.09,.08,.09)
+  }
+  const ripples=new T.Group()
+  for(let i=0;i<24;i++){
+    const x=pond.x+(rng()-.5)*9, z=pond.z+(rng()-.5)*5
+    if(shore(x,z)<.83) mesh(ripples, i%3 ? 0x78cad0 : 0x97dbcc,x,pond.level+.02,z,.17+rng()*.4,.014,.032)
+  }
+  waterMesh.add(new T.Mesh(bake(ripples),palette))
   scene.add(new T.Mesh(bake(decor), palette))
   // Batch by sector so areas outside the camera can be culled as a unit.
-  const outskirts = [
-    [-20, -11, 8, 8], [-2, -18, 12, 4], [19, -10, 9, 8],
-    [-23, 9, 6, 9], [22, 10, 8, 9], [2, 18, 14, 5],
-    [-19, -25, 11, 5], [12, -25, 12, 5],
-  ]
+  const outskirts = [[-17,-12,3,4],[-3,-14,10,2],[17,-10,3,5],[-17,8,2,7],[17,9,3,6],[1,14,14,2]]
   outskirts.forEach(([cx, cz, width, depth], zone) => {
     const sector = new T.Group()
     for (let i = 0; i < 13; i++) {
@@ -196,6 +233,7 @@ export function landscape(scene: T.Group, palette: T.Material) {
         tuft(plant, .65, .25, .75, 0x829557)
         tuft(plant, -.60, -.22, .58, 0x6d874f)
       }
+      obstacles.push({x,z,radius:.7})
       plant.position.set(x,y,z)
       sector.add(plant)
     }
@@ -261,6 +299,5 @@ export function landscape(scene: T.Group, palette: T.Material) {
     litter.push(leaves)
     scene.add(leaves)
   }
-  return { grasses, acorns, fungi, litter, waterMesh }
+  return { obstacles, grasses, acorns, fungi, litter, waterMesh }
 }
-

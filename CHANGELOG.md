@@ -1,4 +1,8 @@
-﻿# F04a3 · 4 de diciembre de 2026
+# F05a · 4 de diciembre de 2026
+
+Plataforma mediterránea delimitada, estratos de suelo, rutas transitables por especie, órbita completa y encuadres de conjunto y detalle. Nueva interfaz de aula con la botonera de poblaciones disponible en proyección. Unidades fijas por especie en la escena y el experimento, dominio inicial básico 0–200 % y conservación de las ecuaciones D02 v0.3. Nuevas especificaciones y pruebas de estabilidad, equivalencia, cámara, vistas y aula.
+
+# F04a3 · 4 de diciembre de 2026
 
 Controles unitarios para cinco poblaciones iniciales con evolución conjunta mediante el integrador existente. Lectura inmediata del censo en la escena. Órbita ampliada, desplazamiento horizontal, botones de giro y zoom y nueva paleta de ribera y bosque.
 

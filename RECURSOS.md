@@ -14,3 +14,6 @@ F03c añade la laguna, el fondo paisajístico y las siluetas de pino, ciprés y 
 F04a amplía la geometría local y añade alas instanciadas con articulación procedural. Las siluetas y las poses proceden de models.ts y motion.ts. Se conserva Three.js 0.181.2 y su aviso MIT.
 
 F04a2 extiende el terreno procedural y añade sectores periféricos con los modelos y materiales locales existentes. Los nuevos elementos no requieren recursos adicionales.
+
+## F05a
+Se emplean mallas procedurales locales con materiales y geometrías compartidos. Frente a incorporar GLB o GLTF de terceros, esta elección permite instanciar el cuerpo y las alas, verificar la escala y mantener un único HTML autónomo. El sombreado de contacto usa una textura radial calculada en el navegador. Los pasos y los recorridos no intervienen en el modelo trófico.

@@ -1,14 +1,16 @@
-﻿import * as T from 'three'
+import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { animals, type Animal, type MonthlySample, type StateId } from '../index.ts'
 import { animal, owlWing, disposeModelMaterials } from './models.ts'
 import { bake, landscape, randomGenerator } from './landscape.ts'
-import { dryPoint } from './biome.ts'
+import { makeRoute, travel, type Route } from './routes.ts'
 import { movement } from './motion.ts'
 import { WORLD_SCALE, waterHeight, type SceneEnvironment } from './environment.ts'
-import { relief, sites } from './terrain.ts'
-import { MAX_MODELS, visibleAnimals, coverFor, acornCount, fungiCount, detritusExtent } from './scale.ts'
+import { LAND_DEPTH, LAND_WIDTH, relief } from './terrain.ts'
+import { symbolicCount, coverFor, acornCount, fungiCount, detritusExtent } from './scale.ts'
 
+// 256 exceeds the 36-month upper bound from maximal per-capita ingestion.
+const MAX_MODELS = 256
 const size = { C: 1.02, R: 1.20, Z: 1.10, L: 1.10, X: 1.13 }
 
 export type SceneQuality = 'auto' | 'low' | 'high'
@@ -16,26 +18,26 @@ export type SceneQuality = 'auto' | 'low' | 'high'
 export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, onFault: () => void) {
   const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'low-power' })
   renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * .9, 1.4))
-  renderer.setClearColor(0xc3e0e5)
+  renderer.setClearColor(0xcce7df)
   const canvas = renderer.domElement
   canvas.className = 'dehesa-canvas'
   canvas.setAttribute('aria-hidden', 'true')
   host.append(canvas)
   const scene = new T.Scene()
-  scene.fog = new T.Fog(0xc3e0e5, 75, 198)
-  const halfHeight = 17.6
+  scene.fog = new T.Fog(0xcce7df, 146, 230)
+  const halfHeight = 20
   const camera = new T.OrthographicCamera(-halfHeight, halfHeight, halfHeight, -halfHeight, .2, 345)
   const controls = new OrbitControls(camera, canvas)
-  controls.minZoom = .48
-  controls.maxZoom = 4.5
-  controls.minPolarAngle = .18
-  controls.maxPolarAngle = 1.27
+  controls.minZoom = .22
+  controls.maxZoom = 7
+  controls.minPolarAngle = .055
+  controls.maxPolarAngle = 1.37
   controls.minTargetRadius = 0
-  controls.maxTargetRadius = 60
+  controls.maxTargetRadius = 16
   controls.zoomToCursor = false
   controls.screenSpacePanning = false
-  const initialPosition = new T.Vector3(29, 41, 52)
-  const initialTarget = new T.Vector3(-3.2, .8, -4.8)
+  const initialPosition = new T.Vector3(36, 44, 58)
+  const initialTarget = new T.Vector3(0, 1, 0)
   const ambient = new T.HemisphereLight(0xfff9e6, 0x7d9e8c, 1.53)
   const sun = new T.DirectionalLight(0xffe9bd, 1.77)
   sun.position.set(-15, 20, -3)
@@ -44,13 +46,23 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   const world = new T.Group()
   world.scale.set(WORLD_SCALE, 1, WORLD_SCALE)
   scene.add(world)
-  const { grasses, acorns, fungi, litter, waterMesh } = landscape(world, palette)
+  const { obstacles, grasses, acorns, fungi, litter, waterMesh } = landscape(world, palette)
+  const shadeCanvas=document.createElement('canvas')
+  shadeCanvas.width=shadeCanvas.height=128
+  const ctx=shadeCanvas.getContext('2d')!
+  const gradient=ctx.createRadialGradient(64,64,12,64,64,64)
+  gradient.addColorStop(0,'rgba(39,70,53,.42)')
+  gradient.addColorStop(.68,'rgba(39,70,53,.24)')
+  gradient.addColorStop(1,'rgba(39,70,53,0)')
+  ctx.fillStyle=gradient; ctx.fillRect(0,0,128,128)
+  const shadowMap=new T.CanvasTexture(shadeCanvas)
+  const shadow=new T.Mesh(new T.PlaneGeometry(90,74),new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}))
+  shadow.rotation.x=-Math.PI/2; shadow.position.y=-2.72; scene.add(shadow)
   const ringMaterial = new T.MeshBasicMaterial({ color: 0xffe7a1, side: T.DoubleSide, depthWrite: false })
   const ring = new T.Mesh(new T.RingGeometry(.53, .63, 24), ringMaterial)
   ring.rotation.x = -Math.PI / 2
   ring.visible = false
   scene.add(ring)
-  const rng = randomGenerator(87325)
   const transform = new T.Object3D()
   const wingPivot = new T.Object3D()
   const wingMatrix = new T.Matrix4()
@@ -63,20 +75,21 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     scene.add(model)
     return { side, model }
   })
-  const populations = animals.map(id => {
+  const footGeometry=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+  const footMaterial=new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})
+  const populations = animals.map((id,index) => {
     const models = new T.InstancedMesh(bake(animal(id)), palette, MAX_MODELS)
     models.instanceMatrix.setUsage(T.DynamicDrawUsage)
     // All instances travel in a small area around known sites; keep raycasting bounds stable.
     models.boundingSphere = new T.Sphere(new T.Vector3(), 73)
+    const shadows=new T.InstancedMesh(footGeometry,footMaterial,MAX_MODELS)
+    shadows.count=0; shadows.boundingSphere=new T.Sphere(new T.Vector3(),73); scene.add(shadows)
     models.userData.group = id
     models.count = 0
     scene.add(models)
     return {
-      id, models, position: new T.Vector3(),
-      individuals: sites[id].map(([x, z]) => ({
-        x, z, yaw: rng() * 6.28, scale: 1.52 * size[id] * (.89 + rng() * .22),
-        phase: rng() * 6.28, pace: .73 + rng() * .43,
-      })),
+      id, models, shadows, rng:randomGenerator(87325+index*979), position: new T.Vector3(),
+      individuals: [] as Route[],
     }
   })
   let animation = false
@@ -115,14 +128,24 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     }
   }
   function place(t?: number) {
-    for (const { id, models, individuals, position } of populations) {
+    for (const { id, models, shadows, individuals, position } of populations) {
       for (let i = 0; i < models.count; i++) {
-        const { x, z, yaw, scale, phase, pace } = individuals[i]
-        const pose = t === undefined ? undefined : movement(id, t * pace, phase)
-        const [px, pz] = dryPoint(x + (pose?.x ?? 0) * .63, z + (pose?.z ?? 0) * .63)
-        transform.position.set(px * WORLD_SCALE, relief(px, pz) + .045 + (pose?.height ?? 0) * 1.35, pz * WORLD_SCALE)
-        transform.rotation.set(0, -yaw - (pose?.turn ?? 0), pose?.pitch ?? 0)
-        transform.scale.setScalar(scale)
+        const r = individuals[i]
+        const time=(t ?? 0)*r.pace
+        const pose = t === undefined ? undefined : movement(id,time,r.phase)
+        const leg=travel(id,time,r.phase)
+        let fraction=leg.fraction
+        if(id==='L'){
+          const cycle=((time+r.phase*2.8)%18+18)%18
+          fraction=t===undefined || cycle<4 ? 0 : (1-Math.cos((cycle-4)/14*Math.PI*2))/2
+        }
+        const px=r.x+r.dx*fraction, pz=r.z+r.dz*fraction
+        const ground=relief(px,pz)
+        const lift=id==='C' && pose ? leg.lift : (pose?.height ?? 0)
+        transform.position.set(px*WORLD_SCALE,ground+.035+(id==='L'||leg.walking ? lift:0),pz*WORLD_SCALE)
+        const forward=id==='L'?((time+r.phase*2.8)%18)<11:leg.forward
+        transform.rotation.set(0,-Math.atan2(r.dz,r.dx)+(forward?0:Math.PI),pose?.pitch ?? 0)
+        transform.scale.setScalar(size[id]*r.scale)
         transform.updateMatrix()
         models.setMatrixAt(i, transform.matrix)
         if (id === 'L') {
@@ -136,7 +159,11 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
           }
         }
         if (i === 0) position.copy(transform.position)
+        transform.position.y=ground+.065
+        transform.rotation.set(0,0,0); transform.scale.set(2*size[id],1,1.2*size[id]); transform.updateMatrix()
+        shadows.setMatrixAt(i,transform.matrix)
       }
+      shadows.count=models.count; shadows.instanceMatrix.needsUpdate=true
       models.instanceMatrix.needsUpdate = true
     }
     for (const { model } of wings) model.instanceMatrix.needsUpdate = true
@@ -145,10 +172,10 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   let previousMotion = 0
   function animate(time: number) {
     if (disposed || !animation || !onscreen || document.hidden) return
-    if (time - previousMotion >= 30) {
+    if (time - previousMotion >= 16) {
       if (quality === 'auto' && previousMotion && time - previousMotion < 300) {
         intervalTotal += time - previousMotion
-        if (++intervalCount >= 38) {
+        if (++intervalCount >= 18) {
           const interval = intervalTotal / intervalCount
           const next = interval > 48 ? Math.max(.54, density - .12) : interval < 36 ? Math.min(.9, density + .08) : density
           intervalTotal = 0
@@ -196,6 +223,10 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     }
   }
   function updateEnvironment(state: SceneEnvironment) {
+    const waterScale = state.waterAvailability === undefined ? 1 : .65 + .44 * state.waterAvailability
+    waterMesh.scale.set(waterScale,1,waterScale)
+    waterMesh.position.x = -7.9*(1-waterScale)
+    waterMesh.position.z = 6.05*(1-waterScale)
     waterMesh.position.y = waterHeight(state.waterAvailability) - .19
     const cover = coverFor(state.herbaceousBiomass)
     const acorn = acornCount(state.acornBiomass)
@@ -206,14 +237,15 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     acorns.forEach((item, index) => { item.visible = index < acorn })
     return { cover, acorn }
   }
-  function update(sample: MonthlySample, selected: StateId, edits?: Readonly<Record<Animal, number>>) {
+  function update(sample: MonthlySample, selected: StateId) {
     selection = selected
     if (activeSample !== sample) {
       activeSample = sample
       canvas.dataset.month = String(sample.month)
       const counts: Partial<Record<Animal, number>> = {}
-      for (const { id, models } of populations) {
-        const count = visibleAnimals(id, sample.biomass[id], edits?.[id])
+      for (const { id, models, individuals, rng } of populations) {
+        const count = symbolicCount(id, sample.biomass[id])
+        while(individuals.length<count) individuals.push(makeRoute(id,obstacles,rng,individuals))
         counts[id] = count
         models.count = count
         if (id === 'L') for (const { model } of wings) model.count = count
@@ -247,13 +279,37 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     camera.updateProjectionMatrix()
     draw()
   }
+  function fitPlatform() {
+    controls.cursor.set(0,0,0)
+    controls.target.copy(initialTarget)
+    camera.position.copy(initialTarget).addScaledVector(camera.getWorldDirection(new T.Vector3()),-82)
+    controls.update()
+    camera.updateMatrixWorld()
+    let x=0,y=0
+    for(const a of [-1,1]) for(const b of [-1,1]) for(const h of [-2.7,7.8]){
+      const corner=new T.Vector3(a*LAND_WIDTH*WORLD_SCALE/2,h,b*LAND_DEPTH*WORLD_SCALE/2).applyMatrix4(camera.matrixWorldInverse)
+      x=Math.max(x,Math.abs(corner.x)); y=Math.max(y,Math.abs(corner.y))
+    }
+    camera.zoom=Math.min(camera.right/x,camera.top/y)*.92
+    camera.updateProjectionMatrix(); drawCamera()
+  }
+  function focusAnimal(){
+    const population=populations.find(p=>p.id===selection && p.models.count)
+    if(!population)return
+    const offset=camera.position.clone().sub(controls.target)
+    controls.target.copy(population.position); controls.cursor.copy(controls.target)
+    camera.position.copy(controls.target).add(offset); camera.zoom=3.6
+    camera.updateProjectionMatrix(); controls.update(); drawCamera()
+  }
   function restore() {
+    controls.cursor.set(0,0,0)
     camera.position.copy(initialPosition)
     camera.zoom = 1
     camera.updateProjectionMatrix()
     controls.target.copy(initialTarget)
     controls.update()
-    draw()
+    fitPlatform()
+    zoomBy(1.20)
   }
 
   const raycaster = new T.Raycaster()
@@ -284,6 +340,10 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('webglcontextlost', onLost)
   const drawCamera = () => {
+    const x=T.MathUtils.clamp(controls.target.x,-LAND_WIDTH*WORLD_SCALE*.45,LAND_WIDTH*WORLD_SCALE*.45)
+    const z=T.MathUtils.clamp(controls.target.z,-LAND_DEPTH*WORLD_SCALE*.45,LAND_DEPTH*WORLD_SCALE*.45)
+    camera.position.x+=x-controls.target.x; camera.position.z+=z-controls.target.z
+    controls.target.x=x; controls.target.z=z
     updateLod()
     canvas.dataset.camera = [...camera.position, ...controls.target, camera.zoom].map(value => value.toFixed(5)).join(',')
     draw()
@@ -291,8 +351,8 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   controls.addEventListener('change', drawCamera)
   const resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(host)
-  restore()
   resize()
+  restore()
   function zoomBy(factor: number) {
     camera.zoom = Math.max(controls.minZoom, Math.min(controls.maxZoom, camera.zoom * factor))
     camera.updateProjectionMatrix()
@@ -303,7 +363,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     camera.position.copy(controls.target).add(offset)
     controls.update()
   }
-  return { zoomBy, orbitBy, update, setMotion, setQuality, restore, updateEnvironment(state: SceneEnvironment) { updateEnvironment(state); draw() }, dispose() {
+  return { fitPlatform, focusAnimal, zoomBy, orbitBy, update, setMotion, setQuality, restore, updateEnvironment(state: SceneEnvironment) { updateEnvironment(state); draw() }, dispose() {
     disposed = true
     cancelAnimationFrame(frame)
     resizeObserver.disconnect()
@@ -325,6 +385,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     for (const patch of grasses) { geometries.add(patch.userData.detail); geometries.add(patch.userData.simplified) }
     geometries.forEach(geometry => geometry.dispose())
     materials.forEach(material => material.dispose())
+    shadowMap.dispose()
     disposeModelMaterials()
     renderer.dispose()
     renderer.forceContextLoss()

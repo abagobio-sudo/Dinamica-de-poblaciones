@@ -47,10 +47,10 @@ export function oak(parent: T.Object3D, x: number, z: number, scale: number) {
     const branch = mesh(g, 0x73513a, dir * .46, 1.95, .04, .16, 1.36, .15)
     branch.rotation.z = dir * -.65
   }
-  mesh(g, 0x58683b, 0, 2.8, 0, 1.46, 1.19, 1.38)
-  mesh(g, 0x3f5939, -1.02, 2.55, .1, 1.1, .83, 1.12)
+  mesh(g, 0x528044, 0, 2.8, 0, 1.46, 1.19, 1.38)
+  mesh(g, 0x35664c, -1.02, 2.55, .1, 1.1, .83, 1.12)
   mesh(g, 0x627443, .99, 2.71, -.12, 1.2, .92, 1.14)
-  mesh(g, 0x74864d, -.29, 3.32, -.21, 1.06, .79, .98)
+  mesh(g, 0x83a44c, -.29, 3.32, -.21, 1.06, .79, .98)
   mesh(g, 0x4c653d, .17, 2.57, .81, 1.06, .69, .86)
 }
 
@@ -81,7 +81,7 @@ export function animal(id: Animal) {
   const small = id === 'C' || id === 'R'
   const mouse = id === 'R'
   const fox = id === 'Z'
-  const coat = mouse ? 0x8c7862 : id === 'C' ? 0xae9273 : fox ? 0xb45425 : 0xba9159
+  const coat = mouse ? 0x8c7862 : id === 'C' ? 0xae9273 : fox ? 0xca5822 : 0xc29963
   const cream = mouse ? 0xcbb398 : fox ? 0xf4ddbe : 0xe7d0ac
   const bodyY = mouse ? .24 : small ? .43 : fox ? .58 : .78
   const bodyX = mouse ? .40 : small ? .54 : fox ? .84 : .60

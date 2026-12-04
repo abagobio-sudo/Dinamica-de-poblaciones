@@ -1,4 +1,4 @@
-import { useState } from 'react'
+
 import { groups, states, type MonthlySample, type StateId } from '../index.ts'
 import { formatReading, isAnimal, number, organisms, valueAt, variation, type Metric } from './view.ts'
 
@@ -8,12 +8,13 @@ export interface Comparison {
   month: number
 }
 
-export function Chart({ reference, experiment, month, group, onSelect, temporary }: Comparison & {
+export function Chart({ reference, experiment, month, group, onSelect, temporary, preference, setPreference }: Comparison & {
   group: StateId
+  preference: Metric
+  setPreference: (value:Metric)=>void
   temporary: boolean
   onSelect: (id: StateId) => void
 }) {
-  const [preference, setPreference] = useState<Metric>('biomass')
   const metric = isAnimal(group) ? preference : 'biomass'
   const unit = metric === 'biomass' ? 'kg/km²' : 'individuos estimados'
   const baseline = reference.map(sample => valueAt(sample, group, metric))

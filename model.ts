@@ -1,4 +1,5 @@
-﻿import {
+import { referenceUnits, unitBiomass } from '../data/units.ts'
+import {
   animals, area, catalog, detritus, groups, links, producers, states, unassimilated,
   type Animal, type LinkId, type Producer, type StateId,
 } from '../data/catalog.ts'
@@ -112,6 +113,17 @@ export function simulateAnimals(deltas: Readonly<Record<Animal, number>>) {
     initial[id] *= factor
   }
   return integrate(initial, 0.01)
+}
+
+export function simulateUnits(units: Readonly<Record<Animal, number>>, step: Step = .01) {
+  if (step !== .01 && step !== .005) throw new RangeError('Paso RK4 inválido.')
+  const initial = { ...initialBiomass() }
+  for (const id of animals) {
+    if (!Number.isFinite(units[id]) || units[id] < 0 || units[id] > 2 * referenceUnits[id])
+      throw new RangeError('La abundancia inicial debe estar entre 0 y 200 %.')
+    initial[id] = units[id] * unitBiomass(id)
+  }
+  return integrate(initial, step)
 }
 
 function integrate(initial: Biomass, step: Step, event?: Experiment): readonly MonthlySample[] {
