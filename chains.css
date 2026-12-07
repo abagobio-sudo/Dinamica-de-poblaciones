@@ -1,0 +1,61 @@
+.foodlab{max-width:1450px;margin:auto;padding:16px 3vw 40px;color:#183e35}
+.foodlab header,.lesson,.actions,.variants,.segment,.track,.deck,.foodlab nav,.field article{display:flex;align-items:center;gap:10px}
+.foodlab header,.lesson{justify-content:space-between;flex-wrap:wrap}
+.foodlab h1{font-size:clamp(1.5rem,2.4vw,2.1rem)}
+.foodlab h2{font-size:1.22rem}
+.foodlab button{border-radius:5px;transition:box-shadow .18s,transform .18s}
+.foodlab button:focus-visible,.foodlab summary:focus-visible{outline:3px solid #a3430b;outline-offset:3px}
+.foodlab button:not(:disabled):hover{box-shadow:0 0 0 2px #6c9754;transform:translateY(-2px)}
+.foodlab nav{margin:16px 0;align-items:stretch;gap:5px;flex-wrap:wrap}
+.foodlab nav button{flex:1;text-align:left;line-height:1.25;background:#e4ecdf;border:1px solid #cedac9;padding:10px 14px}
+.foodlab nav small{display:block;font-weight:500;margin-bottom:4px}
+.foodlab nav [aria-pressed=true],.variants [aria-pressed=true],.foodlab .check{background:#194c3b;color:white}
+.variants{gap:5px}.variants button{padding:5px;min-width:40px}
+.lesson p,.scope{font-size:.95rem;color:#466055}
+.chain-space{display:block;background:#e2ebdb;border:1px solid #cad7c3;padding:14px;margin:12px 0;border-radius:8px}
+.track,.deck{justify-content:center}
+.segment{gap:10px;min-width:0}
+.position,.deck button{position:relative;text-align:center}
+.position{width:clamp(112px,12vw,175px);align-self:stretch}
+.target,.deck button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:white;line-height:1.13;padding:6px;width:100%;font-size:.94rem;gap:4px;box-shadow:0 2px 3px #30421d12}
+.target{height:clamp(130px,12vw,166px)}
+.target:has(strong){border:2px dashed #749171;background:#f4f8ef;color:#395842}
+.target strong{font-size:2rem}
+.plate{display:block;height:clamp(82px,8vw,116px);aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat;flex-shrink:0;max-width:100%}
+.target .plate{animation:showCard .2s ease-out}
+@keyframes showCard{from{opacity:.3;transform:translateY(5px)}}
+.foodlab button:disabled{opacity:1;color:#183e35}
+.foodlab .remove,.position small{display:inline-block;background:transparent;color:#244939;border:0;font-size:.87rem;min-height:30px;padding:4px}
+.transfer{text-align:center;max-width:76px;line-height:1.1;font-size:.8rem;font-weight:600}
+.transfer strong{display:block;font:700 2.8rem/1 system-ui}
+.transfer b{display:block}
+.wrong,.bad{color:#8d321d}.wrong strong{color:#b73e1d}.pass,.good{color:#21552e}
+.problem .target{border:3px solid #b34c29}
+.foodlab .actions{flex-wrap:wrap;margin-top:8px}
+.actions p{flex:1;min-width:210px;font-weight:600}
+.tip,.diagnosis p{margin-top:7px;padding:6px 10px;background:#f6f9ef;border-left:4px solid currentColor}
+.diagnosis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:6px}
+.diagnosis .bad{background:#fff2e5}
+.banktitle{margin:15px 0 10px}.banktitle small{font-weight:400}
+.deck{flex-wrap:wrap;align-items:stretch;gap:8px}
+.deck button{flex:1 0 112px;max-width:175px;min-height:125px}
+.deck small{position:absolute;top:4px;right:4px;color:white;background:#285442;border-radius:50%;padding:4px 7px}
+.deck [aria-pressed=true],.position [aria-pressed=true]{outline:4px solid #b06b14;outline-offset:0}
+.scope{margin:.75rem 0}
+.foodlab details{padding:.6rem 0;border-top:1px solid #cfdbce}
+.field{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:10px;margin-top:12px}
+.field article{background:white;padding:8px}.field .plate{height:80px}
+@media(max-width:1020px){.transfer{width:54px;font-size:.73rem}.track,.segment{gap:5px}.position{width:105px}.target,.deck button{font-size:.84rem}.target .plate{height:78px}.deck .plate{height:84px}}
+@media(max-width:860px){.track{flex-wrap:wrap}.foodlab nav button{min-width:120px}.foodlab header h1{order:3;width:100%}.actions p{flex-basis:100%}.foodlab nav{margin:10px 0}.foodlab nav button{padding:7px}.chain-space{display:block;padding:9px}.deck button{flex-basis:100px}.transfer{width:48px}.position{width:100px}.track{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.foodlab *{transition:none!important;animation:none!important}}
+
+.foodlab .transfer{font-size:.86rem;max-width:85px}
+.foodlab .transfer b{font-size:.85rem}
+.foodlab .actions button{min-height:42px}
+@media(min-width:1150px){
+.foodlab .deck[data-total="10"]{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
+.foodlab .deck[data-total="10"] button{width:100%}
+.foodlab .deck[data-total="10"] .plate{height:clamp(75px,7vw,100px)}
+.foodlab .diagnosis{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+}
+@media(max-width:1020px){.foodlab .transfer{font-size:.73rem}}

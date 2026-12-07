@@ -1,12 +1,13 @@
+import {Chains} from './Chains.tsx'
+import {progress} from './chainData.ts'
 import {useState} from 'react'
 import {organisms} from './view.ts'
-import {nodes,role,valid,names,describe,edges,items,check,titles,key,read,fresh,csv,shuffled,type Game,type Id} from './gameData.ts'
+import {nodes,role,valid,names,describe,edges,items,titles,key,read,fresh,csv,type Game,type Id} from './gameData.ts'
 import '../games.css'
 
 const intro=['Sigue el camino del alimento','Une las especies de la reserva','Distingue la vida y el entorno']
 const icons=['🌿','🦉','💧']
 const duration=['3–5','5–7','2–3']
-const tasks=['Elige un alimento y luego el ser vivo que lo consume.','Crea una cadena de tres tarjetas.','Construye una cadena de tres que termine en el zorro.']
 const questions=[
  {text:'¿Qué presa comparten el zorro y la lechuza?',choices:['Ratón de campo','Conejo','Bellotas'],answer:0,why:'Del ratón salen flechas hacia los dos depredadores.'},
  {text:'Si escasean las bellotas, ¿por qué podría cambiar la población de lechuzas?',choices:['Las lechuzas comen bellotas','Puede cambiar el número de ratones','Las lechuzas producen bellotas'],answer:1,why:'Las bellotas alimentan al ratón y este alimenta a la lechuza. Es un efecto indirecto.'}]
@@ -39,12 +40,14 @@ export function Games({exit}:{exit:()=>void}){
    say('CSV preparado con los 11 retos y los 3 juegos de este navegador.')
   }catch{say('No se pudo acceder a los registros locales. Revisa los permisos del navegador.')}
  }
+ if(active===0)return <Chains back={()=>{set(-1);say("")}}/>
  if(active>=0)return <Play game={active} back={()=>{set(-1);say('')}}/>
  return <main className="welcome games"><header><b>❧ EcoLab</b><button onClick={exit}>Menú principal</button></header>
  <h1>Juegos educativos</h1><p>Elige por dónde empezar. Puedes volver a los retos cuando quieras.</p>
  <nav className="game-list">{titles.map((t,i)=>{
  const g=read(i)
- return <button key={t} onClick={()=>set(i)}><span aria-hidden="true">{icons[i]}</span><small>{duration[i]} min</small><strong>{t}</strong><small>{intro[i]}</small><b>{g.done?'Ver resultados':g.log.length||g.connections.length||g.path.length?'Continuar':'Empezar'} →</b></button>
+ const history=i===0?progress():null
+ return <button key={t} onClick={()=>set(i)}><span aria-hidden="true">{icons[i]}</span><small>{duration[i]} min</small><strong>{t}</strong><small>{intro[i]}</small><b>{history?history.solved.length+' de 13 · Continuar':g.done?'Ver resultados':g.log.length||g.connections.length||g.path.length?'Continuar':'Empezar'} →</b></button>
  })}</nav>
  <section className="export"><div><h2>Revisión docente</h2><p>Respuestas y resultados guardados en este navegador.</p></div><button onClick={download}>Exportar retos y juegos en CSV</button></section><p role="status">{notice}</p></main>
 }
@@ -60,13 +63,6 @@ function Play({game,back}:{game:number;back:()=>void}){
   try{localStorage.setItem(key(game),JSON.stringify(next));warn(false)}catch{warn(true)}
  }
  function reset(){pick(undefined);save(fresh())}
- const size=g.round===0?2:3
- function path(next:Id[]){save({path:next,message:''})}
- function verify(){
-  const error=check(g.path,g.round)
-  const message=error||'¡Bien! '+describe(g.path)+'. Las flechas siguen la materia y la energía del alimento a quien lo consume.'
-  save({message,correct:!error,done:!error&&g.round===2},describe(g.path)+' · '+(error||'Correcta'))
- }
  function connect(id:Id){
   if(!from){pick(id);return}
   pick(undefined)
@@ -87,20 +83,8 @@ function Play({game,back}:{game:number;back:()=>void}){
  }
  return <main className="games play">
  <header><button onClick={back}>← Juegos</button><strong>❧ EcoLab</strong><button onClick={reset}>Reiniciar juego</button></header>
- <div className="game-heading"><h1>{titles[game]}</h1><b>{g.done?'✓ Completado':game===0?'Cadena '+(g.round+1)+' de 3':game===1?g.connections.length+' de '+edges.length+' enlaces':'Tarjeta '+(g.index+1)+' de '+items.length}</b></div>
+ <div className="game-heading"><h1>{titles[game]}</h1><b>{g.done?'✓ Completado':game===1?g.connections.length+' de '+edges.length+' enlaces':'Tarjeta '+(g.index+1)+' de '+items.length}</b></div>
  {warning&&<p role="alert">El navegador no permite guardar. El progreso solo se conserva mientras juegas.</p>}
- {game===0&&<>
- <p>{tasks[g.round]} <strong>Alimento → consumidor.</strong> La flecha sigue la materia y la energía.</p>
- <div className="chain">{Array.from({length:size},(_,i)=>{
- const id=g.path[i]
- return <div key={i} className="slot">{i>0&&<strong aria-hidden="true">→</strong>}
- {id?<div className="placed"><Badge id={id}/>{!g.correct&&<div>
- <button disabled={!i} aria-label={'Mover a la izquierda '+names(id)} onClick={()=>{const a=[...g.path];a.splice(i,1);a.splice(i-1,0,id);path(a)}}>←</button>
- <button aria-label={'Retirar '+names(id)} onClick={()=>path(g.path.filter(k=>k!==id))}>Quitar</button></div>}</div>:<div className="empty">{i+1}</div>}</div>
- })}</div>
- {!g.correct&&<div className="bank">{g.order.map(id=><button key={id} aria-label={names(id)} disabled={g.path.includes(id)||g.path.length===size} onClick={()=>path([...g.path,id])}><Badge id={id}/></button>)}</div>}
- <p className="hint">La encina es productora. Sus bellotas son alimento. Los hongos y las bacterias descomponen restos sin vida.</p>
- </>}
  {game===1&&<>
  <p>Elige el alimento y después quién lo consume. Para cancelar, pulsa de nuevo el origen.</p>
  <div className="web-layout"><div className="web">
@@ -126,8 +110,7 @@ function Play({game,back}:{game:number;back:()=>void}){
  <div className="spec-card"><span aria-hidden="true">{item[1]==='Lince'?<Icon id="X"/>:item[0]}</span><h2>{item[1]}</h2></div>
  <button disabled={g.correct} onClick={()=>classify(true)}>Biótico · ser vivo</button><button disabled={g.correct} onClick={()=>classify(false)}>Abiótico · medio físico</button></section>}
  <section className="game-response"><p role="status">{from?'Desde '+names(from)+'. Elige el destino.':g.message||['Selecciona las tarjetas en orden.','Empieza por una tarjeta de la red.','Elige una de las dos categorías.'][game]}</p>
- {game===0&&!g.correct&&<button onClick={verify}>Comprobar cadena</button>}
- {g.correct&&!g.done&&<button onClick={()=>save({message:'',correct:false,...(game===0?{round:g.round+1,path:[],order:shuffled(nodes)}:game===1?{quiz:g.quiz+1}:{index:g.index+1})})}>Continuar</button>}
+ {g.correct&&!g.done&&<button onClick={()=>save({message:'',correct:false,...(game===1?{quiz:g.quiz+1}:{index:g.index+1})})}>Continuar</button>}
  {g.done&&<button onClick={reset}>Volver a jugar</button>}</section>
  <details open={g.done}><summary>Mis respuestas ({g.log.length})</summary><ol>{g.log.map((line,i)=><li key={i}>{line}</li>)}</ol></details>
  </main>

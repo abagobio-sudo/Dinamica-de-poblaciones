@@ -1,3 +1,4 @@
+import {progress,label} from './chainData.ts'
 import {links,states,type StateId} from '../data/catalog.ts'
 import {organisms} from './view.ts'
 export type Id=StateId
@@ -52,6 +53,8 @@ export function csv(){
  const r=read(i)
  rows.push([title,r.done?'Completado':r.log.length||r.path.length||r.connections.length?'En curso':'Pendiente','',i===1?r.connections.map(e=>describe(e.split('-') as Id[])).join(' / '):i===0?describe(r.path):'',r.log.join(' | '),r.message])
  })
+ const h=progress()
+ if(h)rows.push(['Cadenas ampliadas',h.solved.length===13?'Completado':'En curso','',h.path.map(label).join(' → '),h.log.join(' | '),h.solved.join(' / ')])
  const quote=(v:string)=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'
  return '\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')
 }
