@@ -1,3 +1,4 @@
+import {Games} from './Games.tsx'
 import {Challenges} from './Challenges.tsx'
 import { WaterChart } from './WaterChart.tsx'
 import { useCallback, useMemo, useEffect, useState } from 'react'
@@ -21,6 +22,7 @@ const speeds = [0.5, 1, 2, 4]
 
 export default function App() {
   const [experiment, setExperiment] = useState<{event:Experiment}>()
+  const [games,setGames]=useState(false)
   const [challenges,setChallenges]=useState(false)
   const [mode,setMode]=useState<Mode>()
   const [climateOpen,setClimateOpen]=useState(false)
@@ -88,8 +90,9 @@ export default function App() {
   const metric=isAnimal(group)?'census':'biomass'
   const reading=valueAt(series[month],group,metric)
   const base=valueAt(reference[month],group,metric)
+  if(games)return <Games exit={()=>setGames(false)}/>
   if(challenges)return <Challenges exit={()=>setChallenges(false)}/>
-  if(!mode)return <Modes onChallenges={()=>setChallenges(true)} onEnter={m=>{setMode(m);setProjection(m==='teacher');setClimateOpen(m==='teacher')}}/>
+  if(!mode)return <Modes onGames={()=>setGames(true)} onChallenges={()=>setChallenges(true)} onEnter={m=>{setMode(m);setProjection(m==='teacher');setClimateOpen(m==='teacher')}}/>
   const active=series[month].climate
   const interval=events.find(e=>month>=e.from && month<e.until)
   const climateLabel=interval?.name ?? (active.rain===1 && active.temperature===20 ? 'Clima normal' : 'Clima ajustado')

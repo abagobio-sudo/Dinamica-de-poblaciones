@@ -18,7 +18,7 @@ for(const [width,height] of [[1280,720],[1920,1080]]){
  const shot=async n=>{if(out && width===1280)await p.screenshot({path:resolve(out,n+'.png')})}
  await p.goto(pathToFileURL(resolve(process.argv[2]??'dist/EcoLab-F05b.html')).href)
  assert.ok(await p.getByRole('button',{name:/Retos ecológicos/}).isEnabled())
- assert.ok(await p.getByRole('button',{name:/Juegos educativos/}).isDisabled())
+ assert.ok(await p.getByRole('button',{name:/Juegos educativos/}).isEnabled())
  await shot('menu')
  await p.getByRole('button',{name:/Modo docente/}).click()
  const c=p.locator('.dehesa-canvas');await c.waitFor()
