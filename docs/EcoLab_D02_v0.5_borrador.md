@@ -1,0 +1,12 @@
+# D02 v0.5 — Piloto candidato (no aprobado para producción)
+
+Se conserva la estructura de F05b (P,E,C,R,Z,L,X,D,T,W), las seis conexiones animales y la conexión T→D. Se cambia la interpretación de P y E a biomasa alimentaria accesible, no biomasa vegetal total. Unidades kg de biomasa seca/km², tiempo en meses, W adimensional. No hay calibración empírica. Los censos animales y su área no cambian.
+
+## Parámetros candidatos
+B inicial = [1000,150,30,8,0.5,0.15,0.25,100,1000,0.8]; K=[2000,300]; H de C,R,Z,L,X,D=[500,75,19,4,15,500]. Flujos en referencia P→C=24, E→R=10, C→Z=0.32, R→Z=0.16, R→L=0.12, C→X=0.16, T→D=25. Eficiencias respectivas 0.20,0.18,0.25,0.25,0.25,0.25,0.20; q=0.45. Coeficientes a=[1.2,1.875,1.216,2.28,1.2,0.96,0.375]. Mortalidades [0.03,0.04,0.144,0.19,0.24,0.20,0.16,0.05]. r=[0.108,0.2133333333333333]; pérdida de detrito lambda=0.048922. Los valores se recalculan a partir de los flujos de referencia en piloto.py para mantener el equilibrio. La depredación total de referencia se multiplica por 4 y el consumo de recursos por 2; P,E,H de herbívoros y K vegetal se reducen a un décimo. Las tasas resultantes son hipótesis didácticas, no estimaciones de campo.
+
+## Ecuaciones
+Conservar F05b: flujo Fji=a_ji B_i B_j/(H_i+sum de recursos de i); el recurso pierde F, consumidor gana eF, detrito gana qF, y (1-e-q)F sale del sistema modelado. Mortalidad de cada grupo alimenta detrito; detrito pierde lambda*T. Producción logística r_j B_j (1-B_j/K_j efectivo). K efectivo y ecuación W son los de D02 v0.4. No se representa energía directamente ni se cierra el ciclo mineral. Las pérdidas de detrito y respiración son salidas explícitas, no nutrientes disponibles para plantas.
+
+## Estado de aprobación
+48 combinaciones ensayadas, candidata .1,.1,2,4. Doce escenarios hasta 120 meses con solve_ivp RK45, dos tolerancias; ver series.csv y resultados.txt. No se ha portado a TypeScript ni probado RK4 de producción. Jacobiano local: nueve autovalores con parte real negativa y uno aproximadamente nulo; no afirmar estabilidad asintótica estricta. Posible neutralidad asociada a coexistencia de depredadores; estudiar antes de aprobar. Revisar rangos combinados, flujos y efectos de perturbaciones pequeñas a más largo plazo. No modificar interfaz aún. No afirmar competencia directa conejo-ratón, ni reciclaje de nutrientes hacia productores. El siguiente paso es evaluar si introducir competencia explícita y compartimento mineral, sin alterar los requisitos de visibilidad ya logrados.
