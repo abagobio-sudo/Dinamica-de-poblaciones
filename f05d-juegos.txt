@@ -1,0 +1,5 @@
+1539 combinaciones. Soluciones por ronda [ 7, 4, 2 ]
+Cadena OK · inversión, retirada, orden y tres rondas
+Red OK · siete enlaces, eliminación, ausentes, errores, dos preguntas
+Clasificación OK · once elementos, error y recuperación tras recargar. CSV UTF-8 · 14 actividades, comillas, separador y fórmula protegida.
+OK · reinicios, once registros intactos, teclado, anchos 390/1280/1920, sin errores de página.
