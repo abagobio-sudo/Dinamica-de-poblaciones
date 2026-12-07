@@ -14,3 +14,10 @@
 .guided .timeline-slider{flex:1}
 .guided .timeline-controls{margin:0}
 @media(max-width:850px){.guided .arena{display:flex;flex-direction:column;height:auto}.guided .dehesa{height:45vh}.guided .guide{overflow:visible}}
+
+.level h2{font-size:1.15rem;margin:1.25rem 0 .5rem}
+.welcome .level .challenge-list{margin:0;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.welcome .level button{padding:.8rem 1rem;min-height:112px}
+.level small:last-child{color:#d5ecad;font-weight:600}
+.guide select{display:block;width:100%;margin:.5rem 0;padding:.6rem}
+.guide [role=status] p{font-size:.95rem}

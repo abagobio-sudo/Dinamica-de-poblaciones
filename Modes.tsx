@@ -10,7 +10,7 @@ export function Modes({onEnter,onChallenges}:{onChallenges:()=>void;onEnter:(mod
  <img src={sceneImage} alt="La plataforma de EcoLab, con bosque, pradera y laguna"/></section>
  <nav aria-label="Modalidades"><h2>Elige una modalidad</h2>
  <button onClick={()=>onEnter('free')}><strong>Exploración libre</strong><small>Combina el clima y las poblaciones.</small></button>
- <button onClick={onChallenges}><strong>Retos ecológicos</strong><small>Cuatro investigaciones · 5 min por reto</small></button>
+ <button onClick={onChallenges}><strong>Retos ecológicos</strong><small>10 retos y una investigación libre · 3–5 min</small></button>
  <button disabled><strong>Juegos educativos</strong><small>Pendiente de desarrollo</small></button>
  <button onClick={()=>onEnter('teacher')}><strong>Modo docente</strong><small>Proyecta y compara los resultados en clase.</small></button>
  </nav></div></main>
