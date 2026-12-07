@@ -1,3 +1,7 @@
+# F05d · 7 de diciembre de 2026
+
+Se activa Juegos educativos con tres actividades, explicaciones, reintentos y progreso local. Las cadenas y la red consultan directamente el catálogo científico. La clasificación incluye once componentes. Se incorpora la descarga CSV para revisar los once retos y las tres partidas. Se mantienen las claves anteriores y se añaden tres claves independientes. No se modifican el motor, la escena ni los retos.
+
 # F05c2 · 7 de diciembre de 2026
 
 Se añaden seis retos guiados sobre poblaciones y clima y una investigación libre con siete variables. Las once tarjetas muestran nivel, concepto, duración y estado. Se conservan las claves anteriores de almacenamiento local. La retroalimentación compara los resultados de tres momentos con el equilibrio. El motor, los parámetros y el escenario se mantienen. Se incluyen las series de los veinte experimentos nuevos, las pruebas y las capturas.
