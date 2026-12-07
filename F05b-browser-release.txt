@@ -1,0 +1,18 @@
+﻿✔ FUN01 · reloj, reproducción, cuatro velocidades, pausa, avance y reinicio (7723.5253ms)
+✔ FUN02 · cuatro tipos de intervención, reemplazo de experimento y referencia (9870.1516ms)
+✔ FUN03 · gráfica, panel 2D y ambas tablas comparten mes, grupo y magnitud (3125.4921ms)
+✔ FUN04 · unidades, ocho grupos, detrito y siete enlaces D02 (2428.5521ms)
+✔ F03-04 · inicialización sin WebGL y pérdida del contexto en uso (3555.6167ms)
+✔ F03-05 · preferencia reducida y cambio a 2D mediante teclado (2174.4201ms)
+Muestra WebGL {"samples":24,"fps":11.337868474596013,"calls":74,"triangles":89683,"width":756,"height":482}
+✔ F03-06 · muestra de rendimiento en Chrome de este equipo (3861.4847ms)
+✔ F04a · vuelo articulado: posada, aleteo, planeo y retorno (2.1432ms)
+✔ ACC · contraste, teclado, reflujo y entrada inválida (2535.0633ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35767.8251

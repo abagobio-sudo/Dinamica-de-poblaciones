@@ -1,0 +1,7 @@
+P-C flujo de referencia 24 signos y balance incremental correctos
+E-R flujo de referencia 10 signos y balance incremental correctos
+C-Z flujo de referencia 0.32 signos y balance incremental correctos
+R-Z flujo de referencia 0.16 signos y balance incremental correctos
+R-L flujo de referencia 0.12 signos y balance incremental correctos
+C-X flujo de referencia 0.16 signos y balance incremental correctos
+T-D flujo de referencia 25 signos y balance incremental correctos

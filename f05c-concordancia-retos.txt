@@ -1,0 +1,5 @@
+Reto 1 61 meses incluidos los extremos, error relativo máximo 1.2749475545003824e-10
+Reto 2 61 meses incluidos los extremos, error relativo máximo 1.004011570914195e-11
+Reto 3 61 meses incluidos los extremos, error relativo máximo 2.2745382623147334e-10
+Reto 4 61 meses incluidos los extremos, error relativo máximo 4.707351973088517e-10
+Meses 0–30 idénticos en agua y todas las biomasas de los retos 3 y 4.
