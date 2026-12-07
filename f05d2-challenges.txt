@@ -1,0 +1,5 @@
+1 Sin depredadores, al mes 12 los conejos cambian +20,5 % y los ratones +45,07 %. Al mes 30 quedan menos bellotas (-52,5 %). Cada presa encuentra menos alimento al crecer su grupo. El crecimiento se frena y puede invertirse. Esto no implica siempre un colapso.
+2 Al mes 12 hay más hierba accesible (+11,68 %) porque comen menos conejos. El lince depende del conejo. El zorro también come ratones. Al mes 60 el conejo está en +1,6 %, el lince en -77,48 % y el zorro en -48,81 %. Recuperar presas tarda en traducirse en nuevos depredadores.
+3 El agua baja primero, del 80 % al 75 % en un mes. Al mes 30 las herbáceas cambian -40,79 % y los conejos -34,6 %. Con menos agua se produce menos alimento y después cambian los consumidores.
+4 El agua pasa del 30 % al 80 % en doce meses. Al mes 60 la hierba está en +1,33 % y los zorros en -83,01 %. Las plantas necesitan tiempo para crecer. Recuperar animales también requiere alimento y reproducción.
+OK · cuatro secuencias, continuidad, sincronización, registro y reinicio

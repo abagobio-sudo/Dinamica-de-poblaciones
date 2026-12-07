@@ -1,0 +1,17 @@
+src\core\climate.ts SHA256 4a8068d1c001b915454f10190cb6f4b10a962ed91b0c3b253b3589fc85ecab61 = F05d
+src\core\model.ts SHA256 ce873c69eb3e5dcbf81b711773b571776e6b270a24565499a1ffcf27afac75d9 = F05d
+src\data\catalog.ts SHA256 11979ecf921446fd9f97c23da58ba2ff6926f094e518f3005983a3910b369dab = F05d
+src\data\parametros.md SHA256 e71d61d8f6decb918f0b87cda6bac8960e02bfb64c01c4fcd69918dabbc89ded = F05d
+src\data\units.ts SHA256 2978ed46364b79fae6780a76eb5f4e742874b26adf396a152a63f1ab78e342e7 = F05d
+src\scene\biome.ts SHA256 8f93f14fa9936352580d5b564d4a3c1bd1f6d010bb29fc5007c933c7ef250bac = F05d
+src\scene\environment.ts SHA256 98b28948f612240cf665b5f772273619a2da9ace826d6c4a9fc46642966c5150 = F05d
+src\scene\landscape.ts SHA256 a022ae597883cd4c3c2612e7c0ed133fe734a7d7b75ff4b94e1761c68a21a58a = F05d
+src\scene\models.ts SHA256 dd435cd6b6ed3a861dab5cc47809d7a292a496c1ed5ba00263c4bd8da6a753c9 = F05d
+src\scene\motion.ts SHA256 66df3eeb5f2810f83aa95c3f80673772307ff7db613bfe98f97eff5e143a4250 = F05d
+src\scene\RECURSOS.md SHA256 6a847fd0f1aedd8aa25e2e6b340c4e72c431105af9658c7beb97f85cd0928748 = F05d
+src\scene\renderer.ts SHA256 a7a39208b2378f26de0143a1732777556646a522fec2b7c62ab1587c2a67bc85 = F05d
+src\scene\routes.ts SHA256 d0e328d6c42b3d68f345636da218c1d09d717674a1865ea69fb832f8d6ae5eaa = F05d
+src\scene\scale.ts SHA256 62c6dbacd06176736873ea1dc75a16d64ada545be216e078e26e5ce4cce9b761 = F05d
+src\scene\terrain.ts SHA256 1693cc33549d948f5b70a1c6dc7e9b75f55ce4a327ddcd506439b3f7feaa2b54 = F05d
+src\scene\THREE-LICENSE.txt SHA256 bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601 = F05d
+src\components\Challenges.tsx SHA256 808a609f5045b50d938ac9f9d9badbbf85f26239489a4d327505e83e596ad280 = F05d
