@@ -1,3 +1,7 @@
+# F05d2 · 7 de diciembre de 2026
+
+Nuevo taller de cadenas con cinco modalidades, trece ejercicios y una guía ilustrada. Validación por enlaces dirigidos, niveles contextuales, errores por flecha, ordenación mediante arrastre o selección, pistas y registro de correcciones. El CSV separa la nueva actividad del historial de F05d. Los doce enlaces adicionales se limitan al juego de cadenas.
+
 # F05d · 7 de diciembre de 2026
 
 Se activa Juegos educativos con tres actividades, explicaciones, reintentos y progreso local. Las cadenas y la red consultan directamente el catálogo científico. La clasificación incluye once componentes. Se incorpora la descarga CSV para revisar los once retos y las tres partidas. Se mantienen las claves anteriores y se añaden tres claves independientes. No se modifican el motor, la escena ni los retos.

@@ -47,17 +47,6 @@ const shot=async n=>{
 }
 await menu()
 await shot('00-juegos')
-await open(0)
-await p.keyboard.press('Tab')
-assert.ok(await p.evaluate(()=>document.activeElement.matches('button:focus-visible')))
-await pick('C','P');await click('Comprobar cadena');assert.match(await status(),/Invierte/)
-await click('Mover a la izquierda Herbáceas');await click('Retirar Conejo');await pick('C')
-await click('Comprobar cadena');await click('Continuar')
-await pick('E','R');await shot('01-cadena');await pick('L');await click('Comprobar cadena');await click('Continuar')
-await pick('P','C','X');await click('Comprobar cadena');assert.match(await status(),/válida/)
-await click('Retirar Lince');await pick('Z');await click('Comprobar cadena')
-await click('← Juegos')
-console.log('Cadena OK · inversión, retirada, orden y tres rondas')
 await open(1)
 await pick('C','P');assert.match(await status(),/invertida/)
 await pick('E','X');assert.match(await status(),/no aparece/)
@@ -82,16 +71,16 @@ for(let n=0;n<11;n++){
  if(n!==10)await click('Continuar')
 }
 await click('← Juegos')
-assert.equal(await p.getByText('Ver resultados',{exact:false}).count(),3)
+assert.equal(await p.getByText('Ver resultados',{exact:false}).count(),2)
 const pending=p.waitForEvent('download')
 await click('Exportar retos y juegos en CSV')
 const file=await pending
 const text=readFileSync(await file.path(),'utf8')
 assert.equal(text.split('\r\n').length,15)
 assert.ok(text.includes('Mi hipótesis; ""prueba""')&&text.includes("'=1+1")&&text.includes('Revisar')&&text.includes('Detritos'))
-assert.equal(text.match(/Completado/g).length,14)
-console.log('Clasificación OK · once elementos, error y recuperación tras recargar. CSV UTF-8 · 14 actividades, comillas, separador y fórmula protegida.')
-for(let i=0;i<3;i++){
+assert.equal(text.match(/Completado/g).length,13)
+console.log('Clasificación OK · once elementos, error y recuperación tras recargar. CSV UTF-8 · 14 actividades (cadena histórica sin iniciar), comillas, separador y fórmula protegida.')
+for(let i=1;i<3;i++){
  await open(i);await click('Reiniciar juego')
  const g=await p.evaluate(i=>JSON.parse(localStorage.getItem('ecolab.f05d.juego.'+(i+1))),i)
  assert.ok(!g.done&&!g.log.length&&!g.connections.length&&!g.index&&!g.round)
