@@ -50,7 +50,7 @@ export function Dehesa({ current, baseline, selected, onSelect, onFault, motion,
   return <section className="ecosystem dehesa" aria-labelledby="ecosystem-title">
     <div className="ecosystem-head">
       <div className="panel-title"><span className="eyebrow">VISTA DEL ECOSISTEMA</span><h2 id="ecosystem-title">Reserva mediterránea</h2></div>
-      <span className="month-chip">Mes {current.month} / 36</span>
+      <span className="month-chip">Mes {current.month} / 60</span>
     </div>
     <div className="scene-frame"><div className="scene-host" ref={host} data-motion={animate ? 'active' : 'stopped'} />
 

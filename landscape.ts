@@ -59,7 +59,18 @@ export function landscape(scene: T.Group, palette: T.Material) {
   }
   surface.computeVertexNormals()
   surface.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  scene.add(new T.Mesh(surface, palette))
+  const terrain=new T.Mesh(surface,palette)
+  const originalColors=new Float32Array(surface.getAttribute('color').array)
+  const ochre=new T.Color(0xc9a26b)
+  function tintMeadow(dryness:number){
+    const target=surface.getAttribute('color')
+    for(let i=0;i<target.count;i++){
+      const n=i*3, t=dryness*.92
+      target.setXYZ(i,originalColors[n]*(1-t)+ochre.r*t,originalColors[n+1]*(1-t)+ochre.g*t,originalColors[n+2]*(1-t)+ochre.b*t)
+    }
+    target.needsUpdate=true
+  }
+  scene.add(terrain)
   // Three exposed soil horizons follow the same heights as the land mesh at its edges.
   const sides: number[] = [], tones: number[] = []
   const corners = [[-21,-17],[21,-17],[21,17],[-21,17]]
@@ -299,5 +310,5 @@ export function landscape(scene: T.Group, palette: T.Material) {
     litter.push(leaves)
     scene.add(leaves)
   }
-  return { obstacles, grasses, acorns, fungi, litter, waterMesh }
+  return { tintMeadow, obstacles, grasses, acorns, fungi, litter, waterMesh }
 }

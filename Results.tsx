@@ -22,10 +22,10 @@ export function Chart({ reference, experiment, month, group, onSelect, temporary
   const maximum = Math.max(...baseline, ...observed)
   const scale = 10 ** Math.floor(Math.log10(maximum / 4 || 1))
   const interval = Math.ceil(maximum / 4 / scale) * scale || 1
-  const x = (time: number) => 78 + time * 643 / 36
+  const x = (time: number) => 78 + time * 643 / 60
   const y = (value: number) => 191 - 164 * value / (interval * 4)
   const points = (values: number[]) => values.map((value, time) => `${x(time)},${y(value)}`).join(' ')
-  const ticks = [0, 6, 12, 18, 24, 30, 36]
+  const ticks = [0, 6, 12, 24, 36, 48, 60]
   return <section className="card results" id="resultados" aria-labelledby="chart-title">
     <div className="chart-head">
       <div className="panel-title"><span className="eyebrow">RESULTADOS</span><h2 id="chart-title">Evolución poblacional</h2></div>
@@ -48,10 +48,10 @@ export function Chart({ reference, experiment, month, group, onSelect, temporary
     </div>
     <svg className="chart" viewBox="0 0 744 231" role="img" aria-labelledby="plot-title plot-desc" data-month={month}>
       <title id="plot-title">{organisms[group].name} · {unit}</title>
-      <desc id="plot-desc">Comparación de referencia y experimento de 0 a 36 meses. La tabla de la serie mensual contiene los valores de ambas líneas.</desc>
+      <desc id="plot-desc">Comparación de referencia y experimento de 0 a 60 meses. La tabla de la serie mensual contiene los valores de ambas líneas.</desc>
       {temporary && <rect className="event-band" x={x(6)} y="27" width={x(12) - x(6)} height="164" />}
       {[0, 1, 2, 3, 4].map(tick => <g key={tick}>
-        <line x1={x(0)} x2={x(36)} y1={y(interval * tick)} y2={y(interval * tick)} className="gridline" />
+        <line x1={x(0)} x2={x(60)} y1={y(interval * tick)} y2={y(interval * tick)} className="gridline" />
         <text x="69" y={y(interval * tick) + 4} textAnchor="end">{number.format(interval * tick)}</text>
       </g>)}
       {ticks.map(tick => <text key={tick} x={x(tick)} y="213" textAnchor="middle">{tick}</text>)}
@@ -67,7 +67,7 @@ export function Chart({ reference, experiment, month, group, onSelect, temporary
       <summary>Ver tabla de la serie mensual</summary>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Serie mensual desplazable">
         <table>
-          <caption>{organisms[group].name} · {unit} · meses 0–36</caption>
+          <caption>{organisms[group].name} · {unit} · meses 0–60</caption>
           <thead><tr><th scope="col">Mes</th><th scope="col">Referencia</th><th scope="col">Experimento</th><th scope="col">Variación</th></tr></thead>
           <tbody>{baseline.map((value, index) => <tr key={index} aria-current={index === month ? 'true' : undefined}>
             <th scope="row">{index}</th><td>{formatReading(value, metric)}</td><td>{formatReading(observed[index], metric)}</td><td>{variation(observed[index], value)}</td>

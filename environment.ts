@@ -1,7 +1,7 @@
-/** Inputs to the renderer. The hydrology index is optional until F04b is connected. */
+/** Inputs to the renderer. The hydrology index is optional for historical F05a samples. */
 export interface SceneEnvironment {
   readonly temperatureC?: number
-  readonly precipitationMm?: number
+  readonly rainRatio?: number
   readonly waterAvailability?: number
   readonly herbaceousBiomass: number
   readonly acornBiomass: number

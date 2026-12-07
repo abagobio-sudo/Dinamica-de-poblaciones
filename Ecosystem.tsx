@@ -10,7 +10,7 @@ export function Ecosystem({ baseline, current, selected, onSelect }: {
   return <section className="ecosystem" aria-labelledby="ecosystem-title">
     <div className="ecosystem-head">
       <div className="panel-title"><span className="eyebrow">ECOSISTEMA MEDITERRÁNEO</span><h2 id="ecosystem-title">Estado del ecosistema</h2></div>
-      <span className="month-chip">Mes {current.month} / 36</span>
+      <span className="month-chip">Mes {current.month} / 60</span>
     </div>
     <div className="organisms">
       {groups.map(id => {
@@ -36,7 +36,7 @@ export function Ecosystem({ baseline, current, selected, onSelect }: {
 
 const nodes = {
   P: [106, 38], E: [106, 100], T: [106, 162],
-  C: [365, 38], R: [365, 100], D: [365, 162],
+  C: [605, 38], R: [605, 100], D: [605, 162],
   X: [624, 38], Z: [624, 100], L: [624, 162],
 } as const
 

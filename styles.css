@@ -285,3 +285,26 @@ body { background:#edf2e8; color:#183e35; font-family:"Segoe UI",sans-serif; }
 @media (max-height:760px) and (min-width:901px){.journal{padding:.68rem;}.journal .view-switch{margin-bottom:.55rem;}.journal nav{margin-top:.45rem;}.journal nav button{min-height:29px;padding:.19rem .15rem;}.specimen p {line-height:1.23;}}
 
 @media(max-width:480px){.population {grid-template-columns:1fr;}.stepper{justify-content:space-between;}.population-title{min-height:1.75rem;}.population small{grid-column:1;}}
+
+.welcome{max-width:1320px;margin:0 auto;padding:clamp(16px,4vw,60px);color:#183e35}
+.welcome header{display:flex;align-items:center;gap:1rem;border-bottom:1px solid #acc0ad;padding-bottom:1rem}
+.welcome header b{font-size:1.75rem}.welcome header span{font-size:1rem}
+.welcome-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:2rem;margin-top:clamp(1rem,5vh,4rem);align-items:center}
+.welcome-grid section{background:#cce7df;border-radius:22px;overflow:hidden}.welcome-intro{padding:clamp(16px,3vw,45px) clamp(16px,3vw,45px) 0}
+.welcome h1{font-size:clamp(1.7rem,3vw,3rem);margin:0;color:#153f32;letter-spacing:-.04em}.welcome-intro p{max-width:37ch;line-height:1.45}
+.welcome img{width:100%;display:block}.welcome nav{display:grid;gap:.7rem}.welcome nav h2{margin:0 0 .25rem;font-size:1.25rem}
+.welcome nav button{text-align:left;padding:.8rem 1rem;background:#22563f;color:white;border:1px solid #43654c;border-radius:13px}
+.welcome nav strong,.welcome nav small{display:block}.welcome nav strong{font-size:1.16rem}.welcome nav small{margin-top:.18rem}
+.welcome nav button:disabled{background:#e2e8de;color:#4b5c51;opacity:1;border-color:#c3cebe}
+.weather-summary{display:grid;gap:2px;margin:.45rem 0}.weather-summary meter{width:100%;height:.65rem;accent-color:#69cad4}.weather-summary small{color:#e1eedc}
+.weather-controls{display:grid;gap:.4rem}.weather-controls h2{font-size:1rem;color:#fff}.weather-controls>div:first-child,.rain-scale{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.weather-controls label{display:grid;color:#fff;gap:2px;font-size:.88rem}.weather-controls p,.rain-scale{margin:0;font-size:.76rem;color:#d4e5cf}.weather-controls select{max-width:100%}.weather-controls input{margin:0;width:100%}.climate-open{width:100%;margin-bottom:.4rem}
+.compare-picks{display:flex;flex-wrap:wrap;gap:.5rem}.compare-picks label{display:inline-flex;align-items:center;gap:.2rem}.compare-picks input{width:auto}.sheet svg{width:100%}
+@media(min-width:901px) and (max-height:800px){.journal{padding:8px 10px}.journal .view-switch{margin-bottom:3px}.journal nav{grid-template-columns:1fr 1fr;gap:0 3px}.journal nav button{min-height:25px;font-size:.78rem}.journal nav button span{display:none}.journal .specimen p{font-size:.77rem}.journal .specimen .inspect-select{margin:2px 0}.weather-controls{gap:4px}.weather-controls button{min-height:27px;padding:.2rem .4rem}.weather-controls label select{min-height:30px;padding:.2rem}.journal .event-reading{display:none}}
+@media(max-width:700px){.welcome-grid{grid-template-columns:1fr;gap:1rem}.welcome img{max-height:230px;object-fit:contain}}
+
+@media (min-width:901px) and (max-height:800px){.arena{grid-template-columns:minmax(0,3.2fr) minmax(255px,1fr)}.weather-controls h2{margin:.16rem 0}.weather-controls input[type=range]{height:20px;min-height:20px}.weather-controls p,.weather-summary small{line-height:1.2}.journal .view-switch button{min-height:32px}.journal .climate-open,.journal .inspect-select{min-height:29px;padding:.2rem .4rem}.journal .weather-controls label{gap:0}.journal .specimen b{font-size:1.1rem}.journal .specimen p{margin:.15rem 0}.journal nav{margin-top:.3rem}}
+
+@media(max-width:650px){.head-actions{flex-wrap:wrap;max-width:100%}.welcome header{flex-wrap:wrap}}
+
+.current-weather{font-size:.88rem;font-weight:700;color:#165b62}.water-chart{margin-top:.7rem}.water-chart text{font-size:13px;fill:#184035}@media(max-width:960px){.station-head{flex-wrap:wrap;height:auto}}

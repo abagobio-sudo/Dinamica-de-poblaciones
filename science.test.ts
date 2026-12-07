@@ -3,8 +3,8 @@ import {
   animals, catalog, derivative, estimateCensus, groups, initialBiomass, links, producers, rk4Step,
   simulate, states, units, unassimilated, type Experiment,
 } from '../src/index.ts'
-import { focalGroup, scenarios } from './scenarios.ts'
-import pilot from './pilot-reference.json'
+import { scenarios } from './scenarios.ts'
+import {execFileSync} from 'node:child_process'
 
 const experiments = Object.values(scenarios)
 const relative = (value: number, comparator: number, floor = 0) =>
@@ -14,8 +14,8 @@ test('SCI01 · catálogo, red, unidades y censos', () => {
   expect(groups).toEqual(['P', 'E', 'C', 'R', 'Z', 'L', 'X', 'D'])
   expect(states).toEqual(['P', 'E', 'C', 'R', 'Z', 'L', 'X', 'D', 'T'])
   expect(links.map(({ resource, consumer, a, e }) => [resource, consumer, a, e])).toEqual([
-    ['P', 'C', 0.6, 0.20], ['E', 'R', 0.9375, 0.18], ['C', 'Z', 0.304, 0.25],
-    ['R', 'Z', 0.57, 0.25], ['R', 'L', 0.3, 0.25], ['C', 'X', 0.24, 0.25], ['T', 'D', 0.375, 0.20],
+    ['P', 'C', 1.2, 0.20], ['E', 'R', 1.875, 0.18], ['C', 'Z', 1.216, 0.25],
+    ['R', 'Z', 2.28, 0.25], ['R', 'L', 1.2, 0.25], ['C', 'X', 0.96, 0.25], ['T', 'D', 0.375, 0.20],
   ])
   expect(links.every(link => link.e + unassimilated <= 1)).toBe(true)
   expect(units).toMatchObject({ biomass: 'kg/km²', rate: 'mes⁻¹', time: 'mes', mass: 'kg/ind.' })
@@ -44,17 +44,7 @@ test('SCI03 · convergencia mensual con mitad de paso', () => {
   }
 })
 
-test('SCI04 · cocientes de los cinco casos contra SciPy sin redondear', () => {
-  const reference = simulate()[36].biomass
-  for (const kind of Object.keys(scenarios) as (keyof typeof scenarios)[]) {
-    const experiment = simulate(scenarios[kind])[36].biomass
-    const focal = focalGroup[kind]
-    expect(relative(experiment[focal] / reference[focal], pilot.ratios[kind][focal])).toBeLessThanOrEqual(0.01)
-    for (const id of states) {
-      expect(relative(experiment[id] / reference[id], pilot.ratios[kind][id])).toBeLessThanOrEqual(0.01)
-    }
-  }
-})
+test('SCI04 · concordancia con el piloto v2',()=>{execFileSync(process.execPath,['tests/v2.mjs'])},60000)
 
 test('SCI05 · dominio didáctico, estados válidos y eventos en meses exactos', () => {
   const controls: Experiment[] = []
@@ -105,13 +95,13 @@ test('SCI07 · flujos tróficos, mortalidad, detrito y animal ausente', () => {
   const zero = { P: 0, E: 0, C: 0, R: 0, Z: 0, L: 0, X: 0, D: 0, T: 0 }
   const base = { ...zero, C: 30, R: 8, Z: 0.5 }
   const change = derivative(base)
-  expect(change.C).toBeCloseTo(-catalog.C.mortality * 30 - 0.08, 12)
-  expect(change.R).toBeCloseTo(-catalog.R.mortality * 8 - 0.04, 12)
-  expect(change.Z).toBeCloseTo(0.25 * (0.08 + 0.04) - catalog.Z.mortality * 0.5, 12)
-  expect(change.T).toBeCloseTo(0.076 * 30 + 0.10375 * 8 + 0.06 * 0.5 + 0.45 * 0.12, 12)
+  expect(change.C).toBeCloseTo(-catalog.C.mortality * 30 - 0.32, 12)
+  expect(change.R).toBeCloseTo(-catalog.R.mortality * 8 - 0.16, 12)
+  expect(change.Z).toBeCloseTo(0.25 * (0.32 + 0.16) - catalog.Z.mortality * 0.5, 12)
+  expect(change.T).toBeCloseTo(0.144 * 30 + 0.19 * 8 + 0.24 * 0.5 + 0.45 * 0.48, 12)
   const detritusOnly = derivative({ ...zero, T: 1000, D: 100 })
   expect(detritusOnly.D).toBeCloseTo(25 * 0.2 - 5, 12)
-  expect(detritusOnly.T).toBeCloseTo(5 + (0.45 - 1) * 25 - 0.362143 * 1000, 12)
+  expect(detritusOnly.T).toBeCloseTo(5 + (0.45 - 1) * 25 - 0.048922 * 1000, 12)
   for (const animal of animals) {
     const absent = { ...initialBiomass(), [animal]: 0 }
     expect(derivative(absent)[animal] === 0).toBe(true)

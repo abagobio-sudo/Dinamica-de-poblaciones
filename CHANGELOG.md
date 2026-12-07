@@ -1,3 +1,11 @@
+# F05c · 7 de diciembre de 2026
+
+Se incorpora el catálogo candidato del piloto v2, con verificación RK4 frente a SciPy. Retos ecológicos incluye cuatro actividades independientes con predicción, manipulación, paradas, explicación y registro local. Se añade la gráfica del agua, se identifica el clima activo y se conserva el mes al ajustar la población inicial. Se reutilizan la escena, el vuelo, el modo docente y la vista 2D. Se conserva la documentación histórica.
+
+# F05b · 4 de diciembre de 2026
+
+Integración de D02 v0.4, índice hídrico y serie de 60 meses. Controles de temperatura y lluvia, tres experimentos, recuperación hídrica y combinación con poblaciones. Representación de orillas, cobertura y color vegetal, lluvia y calor. Menú de modalidades con exploración y proyección docente, comparación multigrupo y entre meses. Se mantienen los recursos y la cámara de F05a.
+
 # F05a · 4 de diciembre de 2026
 
 Plataforma mediterránea delimitada, estratos de suelo, rutas transitables por especie, órbita completa y encuadres de conjunto y detalle. Nueva interfaz de aula con la botonera de poblaciones disponible en proyección. Unidades fijas por especie en la escena y el experimento, dominio inicial básico 0–200 % y conservación de las ecuaciones D02 v0.3. Nuevas especificaciones y pruebas de estabilidad, equivalencia, cámara, vistas y aula.

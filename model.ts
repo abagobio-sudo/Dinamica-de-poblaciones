@@ -23,7 +23,7 @@ export function estimateCensus(biomass: Biomass): Readonly<Record<Animal, number
   return Object.fromEntries(animals.map(group => [group, area * biomass[group] / catalog[group].mass])) as Record<Animal, number>
 }
 
-function validateExperiment(event: Experiment): void {
+export function validateExperiment(event: Experiment): void {
   if (event.kind === 'mortality') {
     if (animals.includes(event.group) && Number.isFinite(event.extra) && event.extra >= 0 && event.extra <= 0.15) return
   } else if (Number.isFinite(event.factor) && event.factor >= 0.5 && event.factor <= 1.5) {
@@ -46,7 +46,8 @@ const diets = {
   C: ['P'], R: ['E'], Z: ['C', 'R'], L: ['R'], X: ['C'], D: ['T'],
 } as const
 
-export function derivative(biomass: Biomass, active?: RateEvent): Biomass {
+export function derivative(biomass: Biomass, active?: RateEvent, water = .8): Biomass {
+  if(!Number.isFinite(water)||water<0||water>1)throw new RangeError("W inválido")
   assertBiomass(biomass)
   const change = { T: -detritus.decay * biomass.T } as Record<StateId, number>
   for (const group of groups) {
@@ -57,7 +58,8 @@ export function derivative(biomass: Biomass, active?: RateEvent): Biomass {
   }
   for (const group of producers) {
     const { r, K } = catalog[group]
-    const capacity = active?.kind === 'resources' && active.group === group ? K * active.factor : K
+    const capacityFactor = group === 'P' ? .15 + .85 * (water / .8) : .35 + .65 * (water / .8)
+    const capacity = K * capacityFactor * (active?.kind === 'resources' && active.group === group ? active.factor : 1)
     change[group] += r * biomass[group] * (1 - biomass[group] / capacity)
   }
   for (const { id, resource, consumer, a, e } of links) {
@@ -72,7 +74,7 @@ export function derivative(biomass: Biomass, active?: RateEvent): Biomass {
   return change
 }
 
-function offset(base: Biomass, slope: Biomass, delta: number): Biomass {
+export function offset(base: Biomass, slope: Biomass, delta: number): Biomass {
   const next = { ...base }
   for (const id of states) next[id] += delta * slope[id]
   return next
@@ -90,6 +92,7 @@ export function rk4Step(base: Biomass, h: Step, active?: RateEvent): Biomass {
 }
 
 export interface MonthlySample {
+  readonly climate?: { water:number; temperature:number; rain:number }
   readonly month: number
   readonly biomass: Biomass
   readonly census: ReturnType<typeof estimateCensus>

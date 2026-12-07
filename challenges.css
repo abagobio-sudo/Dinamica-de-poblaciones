@@ -1,0 +1,16 @@
+.welcome .challenge-list{grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr));margin-top:2rem}
+.welcome .challenge-list button{min-height:135px;padding:1.4rem;line-height:1.5}
+.guided .arena{grid-template-columns:minmax(0,1fr) clamp(345px,30vw,465px)}
+.guided .guide{line-height:1.4;overflow-wrap:anywhere}
+.guide h2{color:#e2f3ae;margin:.35rem 0;font-size:1.4rem}
+.guide progress,.guide input,.guide textarea,.guide button{width:100%;accent-color:#cfe995}
+.guide button{margin-top:.75rem;min-height:42px;background:#e2f3ae;color:#15392d;font-weight:bold}
+.guide textarea{display:block;border-radius:9px;min-height:80px;margin-top:.6rem;padding:8px;font:inherit;color:#15392d}
+.guide table{width:100%;font-size:.85rem;margin-top:.5rem}
+.guide td,.guide th{background:#234d40;color:white;padding:.36rem .15rem;text-align:center;border-color:#527265}
+.guide th:first-child{text-align:left}
+.guide details{margin:.6rem 0}
+.guided .timeline{display:flex;flex-wrap:wrap}
+.guided .timeline-slider{flex:1}
+.guided .timeline-controls{margin:0}
+@media(max-width:850px){.guided .arena{display:flex;flex-direction:column;height:auto}.guided .dehesa{height:45vh}.guided .guide{overflow:visible}}

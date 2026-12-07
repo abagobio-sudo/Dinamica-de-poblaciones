@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import { test, before, after } from 'node:test'
 import { chromium } from 'playwright'
@@ -17,8 +18,10 @@ let server
 let url
 
 before(async () => {
+  if(process.argv[2])url=pathToFileURL(process.argv[2]).href
+  else {
   server = await preview({ preview: { host: '127.0.0.1', port: 4193, strictPort: true } })
-  url = 'http://127.0.0.1:4193/'
+  url = 'http://127.0.0.1:4193/'}
   browser = await chromium.launch({
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     ...(process.env.ECOLAB_BROWSER ? { executablePath: process.env.ECOLAB_BROWSER } : {}),
@@ -37,6 +40,7 @@ async function withPage(run, options, view = '2d') {
   page.on('pageerror', error => errors.push(error.message))
   try {
     await page.goto(url)
+    await page.getByRole("button",{name:/Exploración libre/}).click()
     await page.getByRole('heading', { name: 'Simulador de ecosistemas' }).waitFor()
     if (view === '2d') await action(page, 'Vista 2D').click()
     await run(page)
@@ -92,9 +96,9 @@ test('FUN01 · reloj, reproducción, cuatro velocidades, pausa, avance y reinici
       assert.equal(await activeMonth(page).inputValue(), '0')
       assert.match(await page.locator('.timeline [role=status]').textContent(), /Experimento activo/)
     }
-    await seek(page, 35)
+    await seek(page, 59)
     await action(page, 'Avanzar un mes').click()
-    assert.equal(await activeMonth(page).inputValue(), '36')
+    assert.equal(await activeMonth(page).inputValue(), '60')
     assert.ok(await action(page, 'Avanzar un mes').isDisabled())
     assert.ok(await action(page, '▶ Iniciar').isDisabled())
     await action(page, 'Restaurar referencia').click()
@@ -141,7 +145,7 @@ test('FUN03 · gráfica, panel 2D y ambas tablas comparten mes, grupo y magnitud
     await checkRow(page,'C',36,simulate({kind:'mortality',group:'C',extra:.15}))
     await action(page,'Gráficas').click()
     await page.getByText('Ver tabla de la serie mensual', { exact: true }).click()
-    assert.equal(await page.locator('#resultados tbody tr').count(), 37)
+    assert.equal(await page.locator('#resultados tbody tr').count(), 61)
     assert.equal(await page.locator('#resultados tr[aria-current="true"] td').nth(1).textContent(), displayed)
   })
 })
@@ -178,6 +182,7 @@ test('F03-04 · inicialización sin WebGL y pérdida del contexto en uso', async
       }
     })
     await page.goto(url)
+    await page.getByRole("button",{name:/Exploración libre/}).click()
     await page.locator('.graphics-notice').waitFor()
     assert.equal(await action(page, 'Vista 2D').getAttribute('aria-pressed'), 'true')
     assert.equal(await canvas(page).count(), 0)

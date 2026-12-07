@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { animals, type Animal, type MonthlySample, type StateId } from '../index.ts'
+import { catalog, animals, type Animal, type MonthlySample, type StateId } from '../index.ts'
 import { animal, owlWing, disposeModelMaterials } from './models.ts'
 import { bake, landscape, randomGenerator } from './landscape.ts'
 import { makeRoute, travel, type Route } from './routes.ts'
@@ -46,7 +46,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   const world = new T.Group()
   world.scale.set(WORLD_SCALE, 1, WORLD_SCALE)
   scene.add(world)
-  const { obstacles, grasses, acorns, fungi, litter, waterMesh } = landscape(world, palette)
+  const { tintMeadow, obstacles, grasses, acorns, fungi, litter, waterMesh } = landscape(world, palette)
   const shadeCanvas=document.createElement('canvas')
   shadeCanvas.width=shadeCanvas.height=128
   const ctx=shadeCanvas.getContext('2d')!
@@ -58,6 +58,18 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   const shadowMap=new T.CanvasTexture(shadeCanvas)
   const shadow=new T.Mesh(new T.PlaneGeometry(90,74),new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}))
   shadow.rotation.x=-Math.PI/2; shadow.position.y=-2.72; scene.add(shadow)
+  // A single batched shower conveys above-normal precipitation; it never drives the model.
+  const drops=new Float32Array(220*6), stormRng=randomGenerator(7731)
+  for(let i=0;i<drops.length;i+=6){
+    const x=(stormRng()-.5)*LAND_WIDTH*WORLD_SCALE,z=(stormRng()-.5)*LAND_DEPTH*WORLD_SCALE,y=4+stormRng()*9
+    drops.set([x,y,z,x+.09,y-.52,z+.05],i)
+  }
+  const rainGeometry=new T.BufferGeometry()
+  rainGeometry.setAttribute('position',new T.BufferAttribute(drops,3))
+  const shower=new T.LineSegments(rainGeometry,new T.LineBasicMaterial({color:0x5d94b0,transparent:true,opacity:.66,depthWrite:false}))
+  shower.visible=false; scene.add(shower)
+  const grassMaterial=palette.clone()
+  for(const patch of grasses)patch.material=grassMaterial
   const ringMaterial = new T.MeshBasicMaterial({ color: 0xffe7a1, side: T.DoubleSide, depthWrite: false })
   const ring = new T.Mesh(new T.RingGeometry(.53, .63, 24), ringMaterial)
   ring.rotation.x = -Math.PI / 2
@@ -185,6 +197,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
       }
       previousMotion = time
       const t = time / 1000
+      if(shower.visible)shower.position.y=-(t*4%3)
       place(t)
       if (quality !== 'low') grasses.forEach((patch, i) => { if (patch.visible) patch.rotation.z = .045 * Math.sin(t * 1.8 + i * .61) })
       draw()
@@ -223,7 +236,19 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     }
   }
   function updateEnvironment(state: SceneEnvironment) {
-    const waterScale = state.waterAvailability === undefined ? 1 : .65 + .44 * state.waterAvailability
+    const water=state.waterAvailability ?? .8
+    const waterScale=Math.sqrt(water/.8)
+    waterMesh.visible=water>.001
+    const grassRatio=state.herbaceousBiomass/catalog.P.initial
+    const dryness=Math.min(1,Math.max(0,(1-grassRatio)*2))
+    tintMeadow(dryness)
+    grassMaterial.color.setRGB(1,1-dryness*.32,1-dryness*.56)
+    const heat=Math.max(0,((state.temperatureC??20)-20)/20)
+    sun.color.setRGB(1,.88-.13*heat,.70-.16*heat)
+    const rain=state.rainRatio??1
+    shower.visible=rain>1.05
+    rainGeometry.setDrawRange(0,2*Math.round(220*Math.max(0,rain-1)))
+    canvas.dataset.climate=JSON.stringify({water,waterScale,dryness,rain,temperature:state.temperatureC,shower:shower.visible})
     waterMesh.scale.set(waterScale,1,waterScale)
     waterMesh.position.x = -7.9*(1-waterScale)
     waterMesh.position.z = 6.05*(1-waterScale)
@@ -251,7 +276,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
         if (id === 'L') for (const { model } of wings) model.count = count
       }
       canvas.dataset.counts = JSON.stringify(counts)
-      const { cover, acorn } = updateEnvironment({ herbaceousBiomass: sample.biomass.P, acornBiomass: sample.biomass.E })
+      const { cover, acorn } = updateEnvironment({ waterAvailability:sample.climate?.water,temperatureC:sample.climate?.temperature,rainRatio:sample.climate?.rain,herbaceousBiomass: sample.biomass.P, acornBiomass: sample.biomass.E })
       const fungiVisible = fungiCount(sample.biomass.D)
       const extent = detritusExtent(sample.biomass.T)
       fungi.forEach((item, index) => { item.visible = index < fungiVisible })
@@ -385,6 +410,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     for (const patch of grasses) { geometries.add(patch.userData.detail); geometries.add(patch.userData.simplified) }
     geometries.forEach(geometry => geometry.dispose())
     materials.forEach(material => material.dispose())
+    rainGeometry.dispose(); shower.material.dispose()
     shadowMap.dispose()
     disposeModelMaterials()
     renderer.dispose()

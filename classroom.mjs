@@ -9,7 +9,7 @@ import { referenceUnits, symbolicCount } from '../src/data/units.ts'
 import { animals } from '../src/data/catalog.ts'
 import { formatReading } from '../src/components/view.ts'
 import { WORLD_SCALE } from '../src/scene/environment.ts'
-const html=pathToFileURL(resolve(process.argv[2]??'dist/EcoLab-F05a.html')).href
+const html=pathToFileURL(resolve(process.argv[2]??'dist/EcoLab-F05b.html')).href
 const target=process.argv[3]
 if(target)await mkdir(target,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.ECOLAB_BROWSER,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
@@ -25,7 +25,7 @@ for(const [width,height] of [[1280,720],[1920,1080]]){
  const snap=async(name)=>{if(target)await p.screenshot({path:resolve(target,name+'.png')})}
  p.on('pageerror',e=>issues.push(e.message))
  p.on('request',r=>{if(/^https?:/.test(r.url()))issues.push(r.url())})
- await p.goto(html); await c.waitFor()
+ await p.goto(html); await p.getByRole("button",{name:/Exploración libre/}).click(); await c.waitFor()
  await click('Ver todo')
  const start=await cam()
  for(let side=0;side<4;side++){
@@ -65,7 +65,7 @@ for(const [width,height] of [[1280,720],[1920,1080]]){
    const box=await button(name).boundingBox();assert.ok(box.y>=0&&box.y+box.height<=height)
  }
  await click('Añadir Conejo'); await click('Avanzar un mes')
- assert.match(await p.locator('.dock-title').innerText(),/nuevo experimento/)
+ assert.match(await p.locator('.dock-title').innerText(),/recalculan/)
  if(width===1280)await snap('proyeccion')
  await click('Quitar Lince'); await click('Quitar Lince')
  assert.equal((await counts()).X,0); assert.ok(await button('Quitar Lince').isDisabled())

@@ -7,7 +7,8 @@ import {referenceUnits,symbolicCount} from '../src/data/units.ts'
 const b=await chromium.launch({executablePath:process.env.ECOLAB_BROWSER,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
   const p=await b.newPage({reducedMotion:'reduce'})
-  await p.goto(pathToFileURL(resolve(process.argv[2]??'dist/EcoLab-F05a.html')).href)
+  await p.goto(pathToFileURL(resolve(process.argv[2]??'dist/EcoLab-F05b.html')).href)
+    await p.getByRole("button",{name:/Exploración libre/}).click()
   const names={C:'Conejo',R:'Ratón de campo',Z:'Zorro',L:'Lechuza',X:'Lince'}
   const units={...referenceUnits}
   for(const id of Object.keys(names)){
