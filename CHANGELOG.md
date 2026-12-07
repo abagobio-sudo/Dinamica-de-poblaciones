@@ -1,3 +1,7 @@
+# F05c2 · 7 de diciembre de 2026
+
+Se añaden seis retos guiados sobre poblaciones y clima y una investigación libre con siete variables. Las once tarjetas muestran nivel, concepto, duración y estado. Se conservan las claves anteriores de almacenamiento local. La retroalimentación compara los resultados de tres momentos con el equilibrio. El motor, los parámetros y el escenario se mantienen. Se incluyen las series de los veinte experimentos nuevos, las pruebas y las capturas.
+
 # F05c · 7 de diciembre de 2026
 
 Se incorpora el catálogo candidato del piloto v2, con verificación RK4 frente a SciPy. Retos ecológicos incluye cuatro actividades independientes con predicción, manipulación, paradas, explicación y registro local. Se añade la gráfica del agua, se identifica el clima activo y se conserva el mes al ajustar la población inicial. Se reutilizan la escena, el vuelo, el modo docente y la vista 2D. Se conserva la documentación histórica.
