@@ -1,3 +1,10 @@
+# F05e · 0.5.8 · 8 de diciembre de 2026
+
+- Corregidos el trazado de la red, el anuncio del clima, la continuidad de los retos y varias explicaciones.
+- Mejorados foco, etiquetas accesibles y lectura de curvas coincidentes.
+- Separadas las imágenes en la distribución web. El HTML autónomo las mantiene integradas.
+- Evaluación e incidencias en docs y logs. Sin cambios en ecuaciones, parámetros ni escena.
+
 # F05d4 · 8 de diciembre de 2026
 
 Se retira la capa de nubes de F05d3 junto con su geometría, material y lógica de animación. Se recuperan el cielo y la iluminación de F05d2. Permanecen la lluvia, el tono de la luz con calor, los indicadores de temperatura y precipitación y los cambios de agua y vegetación. La ayuda describe la representación vigente de la lluvia.

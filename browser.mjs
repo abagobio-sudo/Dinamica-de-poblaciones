@@ -131,7 +131,7 @@ test('FUN03 · gráfica, panel 2D y ambas tablas comparten mes, grupo y magnitud
   await withPage(async page => {
     await apply(page, 'mortality', 'C', '0,15')
     await seek(page, 36)
-    await action(page, 'Ver gráfica de Conejo').click()
+    await action(page, 'Seleccionar Conejo').click()
     await action(page,'Gráficas').click()
     await page.getByLabel('Magnitud').selectOption('census')
     const value = simulate({ kind: 'mortality', group: 'C', extra: 0.15 })[36].census.C

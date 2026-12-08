@@ -48,7 +48,7 @@ for(let m=0;m<counts[b].length;m++){
  assert.ok((await record()).layout.P)
  await node('P').dragTo(p.locator('.netboard'),{targetPosition:{x:150,y:65}})
  assert.ok((await record()).layout.P[0]>110)
- await press('+');await press('−')
+ await press('Ampliar red');await press('Reducir red')
  }
  if(m===3){
  await node(n?'C':'R').click();await press('Eliminar organismo')
