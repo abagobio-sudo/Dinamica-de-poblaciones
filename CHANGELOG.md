@@ -1,3 +1,7 @@
+# F05d4 · 8 de diciembre de 2026
+
+Se retira la capa de nubes de F05d3 junto con su geometría, material y lógica de animación. Se recuperan el cielo y la iluminación de F05d2. Permanecen la lluvia, el tono de la luz con calor, los indicadores de temperatura y precipitación y los cambios de agua y vegetación. La ayuda describe la representación vigente de la lluvia.
+
 # F05d3 · 8 de diciembre de 2026
 
 Se incorporan cuatro modalidades de redes y cinco de análisis ambiental. Los 25 ejercicios incluyen revisión y guardado independiente. El CSV mantiene el historial de versiones anteriores. Las redes consultan las fichas de F05d2. La escena muestra nubes tridimensionales, iluminación y lluvia vinculadas al tiempo activo. Los efectos se limitan a la representación gráfica. El código científico y los parámetros permanecen intactos.

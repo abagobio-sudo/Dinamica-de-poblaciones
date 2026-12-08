@@ -1,6 +1,6 @@
-# EcoLab F05d3 · 8 de diciembre de 2026
+# EcoLab F05d4 · 8 de diciembre de 2026
 
-Abre EcoLab-F05d3.html en Chrome o Edge para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Los archivos de capturas y pruebas acompañan a la aplicación.
+Abre EcoLab-F05d4.html en Chrome o Edge para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Los archivos de capturas y pruebas acompañan a la aplicación.
 
 ## Juegos educativos
 
@@ -16,7 +16,7 @@ En los dos juegos nuevos cada ejercicio tiene su propio registro local bajo ecol
 
 ## Meteorología de la reserva
 
-El indicador muestra temperatura y lluvia del mes activo. El agua disponible es otra variable. Las nubes y la lluvia representan el régimen mensual de forma simbólica. No son un pronóstico diario. La luz cambia suavemente con la animación activa. La preferencia de movimiento reducido detiene la deriva y aplica directamente el aspecto del mes. Reiniciar vuelve al mes 0 del experimento y Restaurar referencia borra las intervenciones.
+El indicador muestra temperatura y lluvia del mes activo. El agua disponible es otra variable. El cielo y la iluminación vuelven a los de F05d2. Las gotas indican precipitaciones mensuales superiores a las normales y no representan una predicción diaria. Con movimiento reducido se detiene la animación de las gotas. Reiniciar vuelve al mes 0 del experimento y Restaurar referencia borra las intervenciones.
 
 ## Revisión docente
 
@@ -52,17 +52,17 @@ npm run dev
 npm test
 npm run build
 npm run preview
-node scripts/standalone.mjs EcoLab-F05d3.html
+node scripts/standalone.mjs EcoLab-F05d4.html
 ~~~
 
 Para reproducir las comprobaciones de navegador instala Chromium con npx playwright install chromium o define ECOLAB_BROWSER con la ruta del ejecutable de Chrome. Las pruebas aceptan el HTML local.
 
 ~~~sh
-node tests/browser.mjs EcoLab-F05d3.html
-node tests/classroom.mjs EcoLab-F05d3.html
-node tests/environment-ui.mjs EcoLab-F05d3.html
-node tests/extremes.mjs EcoLab-F05d3.html
-node tests/challenges.mjs EcoLab-F05d3.html capturas
+node tests/browser.mjs EcoLab-F05d4.html
+node tests/classroom.mjs EcoLab-F05d4.html
+node tests/environment-ui.mjs EcoLab-F05d4.html
+node tests/extremes.mjs EcoLab-F05d4.html
+node tests/challenges.mjs EcoLab-F05d4.html capturas
 node tests/flows.mjs
 node tests/climate-check.mjs
 node tests/v2.mjs
@@ -71,14 +71,15 @@ node tests/retos-science.mjs
 python tests/f05c2.py
 node tests/f05c2.mjs
 node tests/report-f05c2.mjs
-node tests/expanded.mjs EcoLab-F05d3.html capturas
-node tests/upgrade-d.mjs ruta/al/anterior/EcoLab-F05c2.html EcoLab-F05d3.html
-node tests/workshop.mjs EcoLab-F05d3.html capturas
-node tests/weather-d3.mjs EcoLab-F05d3.html capturas
-node tests/performance.mjs EcoLab-F05d3.html normal
-node tests/performance.mjs EcoLab-F05d3.html rain
-node tests/chains.mjs EcoLab-F05d3.html capturas
+node tests/expanded.mjs EcoLab-F05d4.html capturas
+node tests/upgrade-d.mjs ruta/al/anterior/EcoLab-F05c2.html EcoLab-F05d4.html
+node tests/workshop.mjs EcoLab-F05d4.html capturas
+node tests/weather-d4.mjs EcoLab-F05d4.html
+node tests/rain-d4.mjs EcoLab-F05d4.html
+node tests/performance.mjs EcoLab-F05d4.html normal
+node tests/performance.mjs EcoLab-F05d4.html rain
+node tests/chains.mjs EcoLab-F05d4.html capturas
 node scripts/catalog-d2.mjs
 ~~~
 
-Python requiere NumPy y SciPy. Para regenerar series.csv ejecuta ensayos.py desde una carpeta temporal usando la ruta del script de pilot/v2 y pasa el CSV resultante como argumento de tests/v2.mjs. Los pilotos de la raíz de pilot y los informes F05b son históricos. La prueba games.mjs es histórica y corresponde a F05d2. Consulta logs/P-F05d-003.md, logs/Rendimiento-F05d3.md, docs/F05d2-catalogo.md, docs/F05d2-fuentes.md, logs/P-F05d-002.md, logs/P-F05d-001.md, logs/P-F05c-002.md, logs/Resultados-F05c2.md, logs/P-F05c-001.md y los anexos F05c de docs para interpretar esta entrega.
+Python requiere NumPy y SciPy. Para regenerar series.csv ejecuta ensayos.py desde una carpeta temporal usando la ruta del script de pilot/v2 y pasa el CSV resultante como argumento de tests/v2.mjs. Los pilotos de la raíz de pilot y los informes F05b son históricos. Para comparar también las imágenes del lienzo, añade la ruta del HTML de F05d2 como segundo argumento de tests/weather-d4.mjs. El registro de esta versión está en logs/P-F05d-004.md. La prueba weather-d3.mjs se conserva como evidencia histórica de F05d3. La prueba games.mjs es histórica y corresponde a F05d2. Consulta logs/P-F05d-003.md, logs/Rendimiento-F05d3.md, docs/F05d2-catalogo.md, docs/F05d2-fuentes.md, logs/P-F05d-002.md, logs/P-F05d-001.md, logs/P-F05c-002.md, logs/Resultados-F05c2.md, logs/P-F05c-001.md y los anexos F05c de docs para interpretar esta entrega.
