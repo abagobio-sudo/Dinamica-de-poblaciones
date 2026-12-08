@@ -1,3 +1,4 @@
+import {lessons} from '../src/components/lessons.ts'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -52,7 +53,7 @@ try{
   for(const [j,m] of targets.entries()){
    if(j)await click('Continuar al mes '+m)
    if(await btn('Ir al mes '+m).isVisible())await click('Ir al mes '+m)
-   await btn(j===2?'Explicar lo observado':'Continuar al mes '+targets[j+1]).waitFor()
+   await btn(j===2?'Reflexionar':'Continuar al mes '+targets[j+1]).waitFor()
   }
   const m=60,s=simulateClimate([{from:0,until:60,rain:i===9?2:i===10?.5:1,temperature:i===8?35:20}],{...referenceUnits,...[{R:20},{L:0},{C:16},{Z:0},{},{},{}][i-4]})[m]
   const [counts,,weather]=await state()
@@ -63,23 +64,38 @@ try{
   await click('Vista 2D')
   assert.equal(await p.locator('.organism[data-group="C"] .organism-value b').textContent(),formatReading(s.census.C,'census'))
   await click('Vista 3D');await canvas.waitFor()
-  await click('Explicar lo observado')
+  await click('Reflexionar')
   await click('Gráficas y censos')
   assert.equal(await p.locator('.water-chart tbody tr').count(),m+1)
   await click('Cerrar panel')
-  await p.getByLabel('Mi explicación').fill('El alimento condiciona a los consumidores.')
-  await click('Contrastar explicación')
+  await p.getByLabel('Mi reflexión').fill('El alimento condiciona a los consumidores.')
+
   const key='ecolab.f05c.reto.'+(i+1)
+  assert.equal(await btn('Ver explicación').count(),0)
+  await click('Guardar reflexión')
+  const before=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+  assert.ok(before.answer&&!before.feedback&&!before.completed&&before.results.length===3)
+  assert.equal(await p.locator('.lesson').count(),0)
+  if(i===0)await shot('reflexion')
+  await click('Ver explicación')
+  assert.equal(await p.locator('.lesson').innerText(),lessons[i].text)
+  assert.ok(await btn('Finalizar reto').isDisabled())
+  const options=p.getByRole('radio')
+  assert.equal(await options.count(),3)
+  await options.nth(i%3).check()
+  if(i===0||i===10)await shot('aprende-'+(i+1))
+  await click('Finalizar reto')
   const result=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   assert.ok(result.completed&&result.prediction&&result.answer&&result.experiment)
-  const k=['R','Z','P','X','C','Z','P'][i-4]
-  assert.ok(result.feedback.includes(variation(s.biomass[k],simulateClimate()[60].biomass[k])))
+  assert.ok(result.selfAssessment&&result.date&&result.attemptId&&result.challengeId===i+1)
+  assert.equal(result.answer,before.answer)
+  assert.deepEqual(result.results[2].biomass,s.biomass)
   assert.equal(await p.evaluate(old=>[1,2,3,4].every(i=>localStorage.getItem('ecolab.f05c.reto.'+i)===old),old),true)
   console.log(i+1,result.feedback)
   await shot('explicacion-'+(i+1))
   await click('Repetir reto')
   assert.equal(await p.getByLabel('Mi predicción').inputValue(),'')
-  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),null)
+  assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).attemptId,key),result.attemptId)
   await click('Todos los retos')
  }
  assert.deepEqual(errors,[])

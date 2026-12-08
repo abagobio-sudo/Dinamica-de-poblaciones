@@ -1,6 +1,6 @@
-# EcoLab F05d4 · 8 de diciembre de 2026
+# EcoLab F05e2a · 8 de diciembre de 2026
 
-Abre EcoLab-F05d4.html en Chrome o Edge para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Los archivos de capturas y pruebas acompañan a la aplicación.
+Abre EcoLab-F05e2a.html en Chrome para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Consulta [D10](docs/EcoLab_D10_Retroalimentacion.md) y [las pruebas actuales](logs/P-F05e2a-001.md). Como antecedentes se conservan [la evaluación para el aula](docs/Evaluacion-F05e.md), [las incidencias](logs/Incidencias-F05e.md) y [las pruebas](logs/P-F05e-001.md). Versión 0.5.9. Modelo didáctico sin validación empírica. Edge y Firefox siguen pendientes de comprobación.
 
 ## Juegos educativos
 
@@ -20,7 +20,7 @@ El indicador muestra temperatura y lluvia del mes activo. El agua disponible es 
 
 ## Revisión docente
 
-En Juegos educativos pulsa **Exportar retos y juegos en CSV**. Se descarga EcoLab-resultados.csv en UTF-8 con separador de punto y coma. Conserva las catorce filas históricas y añade Cadenas ampliadas al guardar la nueva actividad. Las tres filas de juegos originales corresponden a F05d. Se añade una fila por ejercicio nuevo guardado. Los retos incluyen predicción, configuración del experimento, respuesta y explicación. Los juegos incluyen los intentos y el último mensaje. Las entradas que podrían interpretarse como fórmulas se protegen con un apóstrofo. Las respuestas abiertas se revisan manualmente. No escribas datos personales.
+En Juegos educativos pulsa **Exportar retos y juegos en CSV**. El CSV usa UTF-8 y punto y coma. Añade una fila por intento guardado y deja en blanco las autoevaluaciones históricas desconocidas. Consulta D10 para interpretar los campos.
 
 El navegador mantiene las partidas antiguas en ecolab.f05d.juego.1 a .3. Si se bloquea el almacenamiento, el juego avisa y el progreso nuevo no persistirá. Para separar los historiales en equipos compartidos, utiliza un perfil de navegador distinto por grupo y exporta antes de cambiar.
 
@@ -36,9 +36,9 @@ Se mantienen las claves ecolab.f05c.reto.1 a .4 y se añaden .5 a .11. Si abres 
 
 ## En clase
 
-En Retos ecológicos, elige una investigación, escribe una hipótesis y modifica la población o la lluvia indicada. Inicia la simulación. Se detiene en tres meses clave. Puedes avanzar hasta cada parada y, en Explica, revisar meses, gráficas y censos. Contrasta tu explicación con los datos. El navegador guarda localmente el último intento por reto. Repetir reto borra ese registro. Evita escribir datos personales. El almacenamiento de archivos locales depende del navegador.
+En Retos ecológicos sigue Predice, Experimenta, Observa, Reflexiona y Aprende. Guarda tu reflexión antes de ver la explicación. Consulta las gráficas y los censos, selecciona una autoevaluación sin nota y pulsa Finalizar reto. Repetir conserva el historial. No escribas datos personales.
 
-En exploración y modo docente, + y − modifican el comienzo y recalculan el mes visible. El clima manual cambia desde el mes activo y sustituye la programación posterior. Los preajustes reemplazan el calendario climático y llevan al mes 6. El panel avanzado sustituye el ajuste de población y vuelve al comienzo. Restaurar referencia elimina las intervenciones.
+En exploración libre, + y − modifican el comienzo y recalculan el mes visible. El clima manual cambia desde el mes activo y sustituye la programación posterior. Los preajustes reemplazan el calendario climático y llevan al mes 6. El panel avanzado sustituye el ajuste de población y vuelve al comienzo. Restaurar referencia elimina las intervenciones.
 
 La referencia dura 60 meses. Herbáceas y bellotas representan alimento accesible en kg de materia seca/km². Las figuras son simbólicas. Datos estima individuos en 100 km². El agua se expresa como porcentaje disponible, distinto del porcentaje de lluvia normal.
 
@@ -52,34 +52,18 @@ npm run dev
 npm test
 npm run build
 npm run preview
-node scripts/standalone.mjs EcoLab-F05d4.html
+node scripts/standalone.mjs EcoLab-F05e2a.html
 ~~~
 
 Para reproducir las comprobaciones de navegador instala Chromium con npx playwright install chromium o define ECOLAB_BROWSER con la ruta del ejecutable de Chrome. Las pruebas aceptan el HTML local.
 
 ~~~sh
-node tests/browser.mjs EcoLab-F05d4.html
-node tests/classroom.mjs EcoLab-F05d4.html
-node tests/environment-ui.mjs EcoLab-F05d4.html
-node tests/extremes.mjs EcoLab-F05d4.html
-node tests/challenges.mjs EcoLab-F05d4.html capturas
-node tests/flows.mjs
-node tests/climate-check.mjs
-node tests/v2.mjs
-python tests/retos.py
-node tests/retos-science.mjs
-python tests/f05c2.py
-node tests/f05c2.mjs
-node tests/report-f05c2.mjs
-node tests/expanded.mjs EcoLab-F05d4.html capturas
-node tests/upgrade-d.mjs ruta/al/anterior/EcoLab-F05c2.html EcoLab-F05d4.html
-node tests/workshop.mjs EcoLab-F05d4.html capturas
-node tests/weather-d4.mjs EcoLab-F05d4.html
-node tests/rain-d4.mjs EcoLab-F05d4.html
-node tests/performance.mjs EcoLab-F05d4.html normal
-node tests/performance.mjs EcoLab-F05d4.html rain
-node tests/chains.mjs EcoLab-F05d4.html capturas
-node scripts/catalog-d2.mjs
+node tests/interface-e2a.mjs EcoLab-F05e2a.html capturas
+node tests/challenges.mjs EcoLab-F05e2a.html capturas
+node tests/expanded.mjs EcoLab-F05e2a.html capturas
+node tests/chains.mjs EcoLab-F05e2a.html capturas
+node tests/workshop.mjs EcoLab-F05e2a.html capturas
+node tests/rain-d4.mjs EcoLab-F05e2a.html
 ~~~
 
-Python requiere NumPy y SciPy. Para regenerar series.csv ejecuta ensayos.py desde una carpeta temporal usando la ruta del script de pilot/v2 y pasa el CSV resultante como argumento de tests/v2.mjs. Los pilotos de la raíz de pilot y los informes F05b son históricos. Para comparar también las imágenes del lienzo, añade la ruta del HTML de F05d2 como segundo argumento de tests/weather-d4.mjs. El registro de esta versión está en logs/P-F05d-004.md. La prueba weather-d3.mjs se conserva como evidencia histórica de F05d3. La prueba games.mjs es histórica y corresponde a F05d2. Consulta logs/P-F05d-003.md, logs/Rendimiento-F05d3.md, docs/F05d2-catalogo.md, docs/F05d2-fuentes.md, logs/P-F05d-002.md, logs/P-F05d-001.md, logs/P-F05c-002.md, logs/Resultados-F05c2.md, logs/P-F05c-001.md y los anexos F05c de docs para interpretar esta entrega.
+Define ECOLAB_BROWSER con la ruta del ejecutable de Chrome. Para la comparación de tamaño de interface-e2a coloca EcoLab-F05e.html junto al nuevo HTML. Los guiones históricos que acceden al modo docente o al botón de proyección corresponden a versiones anteriores.

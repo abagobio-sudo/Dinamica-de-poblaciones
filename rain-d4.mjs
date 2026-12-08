@@ -18,7 +18,8 @@ try{
    }
  })
  await p.goto(pathToFileURL(resolve(process.argv[2])).href)
- await p.getByRole('button',{name:/Modo docente/}).click()
+ await p.getByRole('button',{name:/Exploración libre/}).click()
+ await p.getByRole('button',{name:'Condiciones ambientales',exact:true}).click()
  await p.getByLabel('Experimento climático').selectOption('Lluvias abundantes')
  const seek=m=>p.getByLabel('Mes activo',{exact:true}).fill(String(m))
  await seek(18)

@@ -1,3 +1,10 @@
+# F05e2a · 0.5.9 · 8 de diciembre de 2026
+
+- Exploración libre con pantalla completa, controles ambientales y lienzo ampliado. Se retiran el acceso docente, la proyección y la cabecera superpuesta.
+- Once retos con reflexión registrada antes de la explicación, autoevaluación sin nota y finalización explícita.
+- Historial de intentos y CSV ampliado. Se conservan los registros anteriores.
+- Sin cambios en el modelo, la parametrización o el renderizado del bosque.
+
 # F05e · 0.5.8 · 8 de diciembre de 2026
 
 - Corregidos el trazado de la red, el anuncio del clima, la continuidad de los retos y varias explicaciones.

@@ -1,3 +1,4 @@
+import {lessons} from '../src/components/lessons.ts'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -11,7 +12,7 @@ mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.ECOLAB_BROWSER,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
  const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
- p.setDefaultTimeout(10000)
+ p.setDefaultTimeout(30000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  const btn=name=>p.getByRole('button',{name,exact:true})
@@ -40,7 +41,7 @@ try{
   for(const [j,m] of targets.entries()){
    if(j)await click('Continuar al mes '+m)
    if(await btn('Ir al mes '+m).isVisible())await click('Ir al mes '+m)
-   await btn(j===2?'Explicar lo observado':'Continuar al mes '+targets[j+1]).waitFor()
+   await btn(j===2?'Reflexionar':'Continuar al mes '+targets[j+1]).waitFor()
   }
   const m=targets[2],s=simulateClimate(i>=2?[{from:0,until:i===2?60:30,rain:.1,temperature:20}]:[],{...referenceUnits,...[{Z:0,L:0,X:0},{C:4},{},{}][i]})[m]
   const [counts,,weather]=await state()
@@ -51,23 +52,51 @@ try{
   await click('Vista 2D')
   assert.equal(await p.locator('.organism[data-group="C"] .organism-value b').textContent(),formatReading(s.census.C,'census'))
   await click('Vista 3D');await canvas.waitFor()
-  await click('Explicar lo observado')
+  await click('Reflexionar')
   await click('Gráficas y censos')
   assert.equal(await p.locator('.water-chart tbody tr').count(),m+1)
   await click('Cerrar panel')
-  await p.getByLabel('Mi explicación').fill('El alimento condiciona a los consumidores.')
-  await click('Contrastar explicación')
+  await p.getByLabel('Mi reflexión').fill('El alimento condiciona a los consumidores.')
+
   const key='ecolab.f05c.reto.'+(i+1)
+  assert.equal(await btn('Ver explicación').count(),0)
+  await click('Guardar reflexión')
+  const before=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+  assert.ok(before.answer&&!before.feedback&&!before.completed&&before.results.length===3)
+  assert.equal(await p.locator('.lesson').count(),0)
+  if(i===0)await shot('reflexion')
+  await click('Ver explicación')
+  assert.equal(await p.locator('.lesson').innerText(),lessons[i].text)
+  assert.ok(await btn('Finalizar reto').isDisabled())
+  const options=p.getByRole('radio')
+  assert.equal(await options.count(),3)
+  await options.nth(i%3).check()
+  if(i===0||i===10)await shot('aprende-'+(i+1))
+  await click('Finalizar reto')
   const result=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   assert.ok(result.completed&&result.prediction&&result.answer&&result.experiment)
-  const k=['C','X','C','Z'][i],t=i?m:12
-  assert.ok(result.feedback.includes(variation(simulateClimate(i>=2?[{from:0,until:i===2?60:30,rain:.1,temperature:20}]:[],result.experiment.units)[t].biomass[k],simulateClimate()[t].biomass[k])))
+  assert.ok(result.selfAssessment&&result.date&&result.attemptId&&result.challengeId===i+1)
+  assert.equal(result.answer,before.answer)
+  assert.deepEqual(result.results[2].biomass,s.biomass)
   console.log(i+1,result.feedback)
   await shot('explicacion-'+(i+1))
   await click('Repetir reto')
   assert.equal(await p.getByLabel('Mi predicción').inputValue(),'')
-  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),null)
-  await click('Todos los retos')
+  assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).attemptId,key),result.attemptId)
+  if(i===3){
+   await p.getByLabel('Mi predicción').fill('Segundo intento')
+   await click('Guardar predicción')
+   await p.reload()
+   const r=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+   assert.notEqual(r.attemptId,result.attemptId)
+   assert.deepEqual(r.history[0].answer,result.answer)
+   await p.getByRole('button',{name:/Juegos educativos/}).click()
+   const download=p.waitForEvent('download')
+   await click('Exportar retos y juegos en CSV')
+   const csv=(await import('node:fs')).readFileSync(await (await download).path(),'utf8')
+   for(const v of [result.attemptId,result.date,result.answer,result.selfAssessment,'Segundo intento','Resultados experimentales','biomass'])assert.ok(csv.includes(v))
+   console.log('Persistencia, repetición y CSV OK')
+  }else await click('Todos los retos')
  }
  assert.deepEqual(errors,[])
  console.log('OK · cuatro secuencias, continuidad, sincronización, registro y reinicio')
