@@ -1,3 +1,4 @@
+import {extraRows} from './workbook.ts'
 import {progress,label} from './chainData.ts'
 import {links,states,type StateId} from '../data/catalog.ts'
 import {organisms} from './view.ts'
@@ -55,6 +56,7 @@ export function csv(){
  })
  const h=progress()
  if(h)rows.push(['Cadenas ampliadas',h.solved.length===13?'Completado':'En curso','',h.path.map(label).join(' → '),h.log.join(' | '),h.solved.join(' / ')])
+ rows.push(...extraRows())
  const quote=(v:string)=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'
  return '\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')
 }

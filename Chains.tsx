@@ -4,7 +4,7 @@ import {cards,base,modes,levels,tasks,exercise,inspect,label,tr,storage,progress
 import {shuffled} from './gameData.ts'
 import '../chains.css'
 
-function Art({id}:{id:string}){
+export function Art({id}:{id:string}){
  const i=cards[id][4]
  if(i<16)return <span className="plate" aria-hidden="true" style={{backgroundImage:'url('+atlas+')',backgroundPosition:(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%'}}/>
  return <svg className="plate" viewBox="0 0 100 100" aria-hidden="true">{id==='W'?<>

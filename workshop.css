@@ -1,0 +1,29 @@
+.lab h2{margin:.8rem 0 .35rem}
+.lab .reply{background:#174737;color:white;padding:13px 18px;border-radius:6px;margin:12px 0;position:relative}
+.lab [aria-pressed=true]{background:#e1efbb;box-shadow:inset 0 0 0 3px #507f37}
+.lab .tiles,.nettools,.sequence{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.lab .tiles{align-items:stretch}
+.lab .tiles>*{flex:1 1 160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border-radius:6px;padding:14px;min-height:120px;border:1px solid #a8bcae;text-align:center}
+.lab .tiles label,.lab .tiles>div{background:white}
+.tiles select{width:100%;padding:4px}
+.tiles small{font-size:.94rem}
+.lab .sequence{background:#e1ebd9;padding:15px;border-radius:6px}
+.lab .sequence>*{flex:1 1 140px}
+.valley{height:clamp(325px,46vh,510px);position:relative;background:linear-gradient(#a2d7df,#f7f6db);margin:10px auto;max-width:1050px}
+.valley>svg,.netboard>svg{width:100%;height:100%;position:absolute;inset:0}
+.valley button,.netboard button{position:absolute;transform:translate(-50%,-50%)!important;display:flex;align-items:center;justify-content:center;flex-direction:column;background:white;padding:2px}
+.valley button{border-radius:10px;background:#ffffffde;min-width:62px;font-size:.8rem}
+.valley .plate{height:clamp(48px,7vw,92px)}
+.valley .found{outline:4px solid #225a36}
+.netwrap{overflow:auto;background:#e7efdf;border:1px solid #bed1b9;border-radius:6px;max-height:64vh}
+.netboard{position:relative;container-type:inline-size;margin:auto}
+.netboard button{width:11.2%;height:16.45%;min-height:0;font-size:1.15cqw;line-height:1.05;cursor:grab}
+.netboard .plate{height:5.35cqw;pointer-events:none}
+.netboard g{cursor:pointer}
+.nettools{margin:8px 0;gap:7px}
+.nettools .check{margin-left:auto}
+.nettools select{max-width:75vw}
+.games .game-list button>span{background:white;padding:.5rem}
+.games .game-list button>span .plate{height:125px;display:block;width:125px;min-height:0;border-radius:0;background-color:white}
+@media(min-width:1100px){.netboard{max-width:none}.netwrap{max-width:1040px;margin:auto}.lab .lesson{margin-top:-5px}}
+@media(max-width:600px){.lab .tiles>*{flex-basis:130px;padding:8px}.nettools span{font-size:.85rem}.lab .reply{font-size:.9rem}.valley button{font-size:.72rem;max-width:80px}}

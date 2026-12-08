@@ -5,7 +5,7 @@ import { animal, owlWing, disposeModelMaterials } from './models.ts'
 import { bake, landscape, randomGenerator } from './landscape.ts'
 import { makeRoute, travel, type Route } from './routes.ts'
 import { movement } from './motion.ts'
-import { WORLD_SCALE, waterHeight, type SceneEnvironment } from './environment.ts'
+import { WORLD_SCALE, skyFor, waterHeight, type SceneEnvironment } from './environment.ts'
 import { LAND_DEPTH, LAND_WIDTH, relief } from './terrain.ts'
 import { symbolicCount, coverFor, acornCount, fungiCount, detritusExtent } from './scale.ts'
 
@@ -42,6 +42,43 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   const sun = new T.DirectionalLight(0xffe9bd, 1.77)
   sun.position.set(-15, 20, -3)
   scene.add(ambient, sun)
+  // A single instanced cloud layer, anchored to the upper edge of the orbital view.
+  const vapour=new T.MeshLambertMaterial({flatShading:true,transparent:true,opacity:.85,depthWrite:false})
+  const clouds=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),vapour,35)
+  clouds.frustumCulled=false
+  scene.add(clouds)
+  let sky=skyFor(1,20),brightness=1.77,heatTint=0,prevSky=0
+  const clear=new T.Color(),puff=new T.Object3D()
+  const centers=[.04,.48,-.18,.70,-.38,.26,-.61]
+  function paintSky(){
+    const now=performance.now(),alpha=animation?1-Math.exp(-(now-prevSky)/260):1
+    prevSky=now
+    brightness+=(sky.light-brightness)*alpha
+    heatTint+=(sky.heat-heatTint)*alpha
+    const wet=(1.77-brightness)/.54
+    sun.intensity=brightness
+    ambient.intensity=1.53-.18*wet
+    sun.color.setRGB(1,.88-.13*heatTint,.70-.16*heatTint)
+    clear.setRGB(.604-.25*wet+.12*heatTint,.80-.26*wet,.74-.13*wet-.1*heatTint)
+    renderer.setClearColor(clear);scene.fog?.color.copy(clear)
+    vapour.color.setRGB(1.05-.51*wet,1.10-.45*wet,1.22-.40*wet)
+    clouds.count=sky.clouds*5
+    if(!clouds.count)return
+    const h=camera.top/camera.zoom,w=camera.right/camera.zoom
+    clouds.quaternion.copy(camera.quaternion)
+    clouds.position.set(0,0,-54).applyQuaternion(camera.quaternion).add(camera.position)
+    for(let c=0;c<sky.clouds;c++){
+      const scale=Math.min(h*.075,w*.069)*(1+wet*.21)*(c%2?.85:1)
+      const x=w*(centers[c]+.045*Math.sin((animation?previousMotion:0)*.00017+c*2))
+      for(let j=0;j<5;j++){
+        puff.position.set(x+(j-2)*scale*.72,h*(.82+.045*(c%2))+scale*[0,.29,.54,.18,0][j],j*.04)
+        puff.scale.set(1.1*scale,scale*[.45,.68,.89,.58,.37][j],.8*scale)
+        puff.rotation.y=j*.33+c
+        puff.updateMatrix();clouds.setMatrixAt(c*5+j,puff.matrix)
+      }
+    }
+    clouds.instanceMatrix.needsUpdate=true
+  }
   const palette = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true })
   const world = new T.Group()
   world.scale.set(WORLD_SCALE, 1, WORLD_SCALE)
@@ -132,6 +169,7 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
   function draw() {
     if (disposed || detachedCanvas()) return
     try {
+      paintSky()
       renderer.render(scene, camera)
       canvas.dataset.drawCalls = String(renderer.info.render.calls)
       canvas.dataset.triangles = String(renderer.info.render.triangles)
@@ -243,12 +281,11 @@ export function mountScene(host: HTMLElement, onSelect: (id: StateId) => void, o
     const dryness=Math.min(1,Math.max(0,(1-grassRatio)*2))
     tintMeadow(dryness)
     grassMaterial.color.setRGB(1,1-dryness*.32,1-dryness*.56)
-    const heat=Math.max(0,((state.temperatureC??20)-20)/20)
-    sun.color.setRGB(1,.88-.13*heat,.70-.16*heat)
     const rain=state.rainRatio??1
+    sky=skyFor(rain,state.temperatureC??20)
     shower.visible=rain>1.05
     rainGeometry.setDrawRange(0,2*Math.round(220*Math.max(0,rain-1)))
-    canvas.dataset.climate=JSON.stringify({water,waterScale,dryness,rain,temperature:state.temperatureC,shower:shower.visible})
+    canvas.dataset.climate=JSON.stringify({clouds:sky.clouds,light:sky.light,water,waterScale,dryness,rain,temperature:state.temperatureC,shower:shower.visible})
     waterMesh.scale.set(waterScale,1,waterScale)
     waterMesh.position.x = -7.9*(1-waterScale)
     waterMesh.position.z = 6.05*(1-waterScale)
