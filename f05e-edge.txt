@@ -1,0 +1,31 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=C:\Users\abago\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9d26d32a-ee2e-407c-8d1a-5785ffd31b2f}\Temp\playwright_chromiumdev_profile-3vnDjw --remote-debugging-pipe --no-startup-window
+<launched> pid=24544
+[pid=24544][err] [24544:33484:1208/170725.239:ERROR:chrome\browser\first_run\edge_upgrade_util_win.cc:82] CoCreateInstance of Elevator failed; hr =80070005
+[pid=24544][err] [1208/170725.235:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: Ha terminado la canalización. (0x6D)
+[pid=24544][err] [24544:33484:1208/170725.814:ERROR:chrome\browser\first_run\edge_upgrade_util_win.cc:82] CoCreateInstance of Elevator failed; hr =80070005
+Call log:
+  - <launching> C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=C:\Users\abago\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{9d26d32a-ee2e-407c-8d1a-5785ffd31b2f}\Temp\playwright_chromiumdev_profile-3vnDjw --remote-debugging-pipe --no-startup-window
+  - <launched> pid=24544
+  - [pid=24544][err] [24544:33484:1208/170725.239:ERROR:chrome\browser\first_run\edge_upgrade_util_win.cc:82] CoCreateInstance of Elevator failed; hr =80070005
+  - [pid=24544][err] [1208/170725.235:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: Ha terminado la canalización. (0x6D)
+  - [pid=24544][err] [24544:33484:1208/170725.814:ERROR:chrome\browser\first_run\edge_upgrade_util_win.cc:82] CoCreateInstance of Elevator failed; hr =80070005
+  - [pid=24544] <gracefully close start>
+  - [pid=24544] <kill>
+  - [pid=24544] <will force kill>
+  - [pid=24544] taskkill stderr: Error: El nombre de usuario o la contraseña no son correctos.
+  - [pid=24544] <process did exit: exitCode=0, signal=null>
+  - [pid=24544] starting temporary directories cleanup
+  - [pid=24544] finished temporary directories cleanup
+  - [pid=24544] <gracefully close end>
+
+    at C:\Users\abago\Documents\Codex\2026-12-02\quie\work\EcoLab-F05e\tests\matrix-e.mjs:5:24
+    at async node:internal/modules/esm/loader:647:26
+
+Node.js v24.22.3

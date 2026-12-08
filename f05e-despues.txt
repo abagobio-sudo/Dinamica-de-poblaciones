@@ -1,0 +1,26 @@
+Menu {"ancho":1024,"minControl":16,"desborde":[],"incompletas":0,"violaciones":[]}
+Docente {"ancho":1024,"minControl":12.8,"desborde":[],"incompletas":2,"violaciones":[]}
+2D {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Gráficas {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Comparar poblaciones {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Datos {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Red trófica {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Experimento avanzado {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Ayuda {"ancho":1024,"minControl":12.48,"desborde":[],"incompletas":2,"violaciones":[]}
+Retos {"ancho":1024,"minControl":16,"desborde":[],"incompletas":0,"violaciones":[]}
+Predice {"ancho":1024,"minControl":13.12,"desborde":[],"incompletas":2,"violaciones":[]}
+Juegos {"ancho":1024,"minControl":16,"desborde":[],"incompletas":0,"violaciones":[]}
+Juego1-1 {"ancho":1024,"minControl":15.04,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego1-2 {"ancho":1024,"minControl":15.04,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego1-3 {"ancho":1024,"minControl":15.04,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego1-4 {"ancho":1024,"minControl":15.04,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego1-5 {"ancho":1024,"minControl":13.92,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego2-1 {"ancho":1024,"minControl":13,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego2-2 {"ancho":1024,"minControl":13,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego2-3 {"ancho":1024,"minControl":13,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego2-4 {"ancho":1024,"minControl":13,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego3-1 {"ancho":1024,"minControl":16,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego3-2 {"ancho":1024,"minControl":12.8,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego3-3 {"ancho":1024,"minControl":16,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego3-4 {"ancho":1024,"minControl":16,"desborde":[],"incompletas":1,"violaciones":[]}
+Juego3-5 {"ancho":1024,"minControl":16,"desborde":[],"incompletas":1,"violaciones":[]}
