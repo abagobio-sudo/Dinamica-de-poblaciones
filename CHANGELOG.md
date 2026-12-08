@@ -1,3 +1,7 @@
+# F05d3 · 8 de diciembre de 2026
+
+Se incorporan cuatro modalidades de redes y cinco de análisis ambiental. Los 25 ejercicios incluyen revisión y guardado independiente. El CSV mantiene el historial de versiones anteriores. Las redes consultan las fichas de F05d2. La escena muestra nubes tridimensionales, iluminación y lluvia vinculadas al tiempo activo. Los efectos se limitan a la representación gráfica. El código científico y los parámetros permanecen intactos.
+
 # F05d2 · 7 de diciembre de 2026
 
 Nuevo taller de cadenas con cinco modalidades, trece ejercicios y una guía ilustrada. Validación por enlaces dirigidos, niveles contextuales, errores por flecha, ordenación mediante arrastre o selección, pistas y registro de correcciones. El CSV separa la nueva actividad del historial de F05d. Los doce enlaces adicionales se limitan al juego de cadenas.

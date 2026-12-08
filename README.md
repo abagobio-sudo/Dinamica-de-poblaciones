@@ -1,24 +1,28 @@
-# EcoLab F05d2 · 7 de diciembre de 2026
+# EcoLab F05d3 · 8 de diciembre de 2026
 
-Abre EcoLab-F05d2.html en Chrome o Edge para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Los archivos de capturas y pruebas acompañan a la aplicación.
+Abre EcoLab-F05d3.html en Chrome o Edge para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Los archivos de capturas y pruebas acompañan a la aplicación.
 
 ## Juegos educativos
 
 Desde el menú principal abre Juegos educativos. Se pueden usar antes o después de los retos. Selecciona los botones con ratón, toque o Tab y Enter. Las tarjetas se barajan al iniciar una partida.
 
-- **Construye una cadena trófica** (3–5 min). Elige primero el alimento. Después elige quién lo consume. Usa ← para cambiar el orden o Quitar para retirar una tarjeta. Comprueba tres cadenas de dificultad creciente.
-- **Conecta el ecosistema** (5–7 min). Elige el origen y el destino de cada flecha. Si te equivocas, pulsa el origen otra vez o elimina una conexión en la lista. Comprobar red ofrece una pista. Después de los siete enlaces, responde dos preguntas.
-- **¿Biótico o abiótico?** (2–3 min). Clasifica once tarjetas. Lee la explicación y vuelve a intentarlo si es necesario.
+- **Construye una cadena trófica**. Se mantienen las cinco modalidades y trece ejercicios. Selecciona dos posiciones para intercambiarlas o arrastra la tarjeta. Abre la guía de campo para consultar dietas.
+- **Conecta el ecosistema**. Cuatro modalidades y ocho ejercicios. Pulsa el alimento y luego quien lo consume. Para mover una tarjeta, arrástrala o enfócala con Tab y pulsa las teclas de dirección. Puedes elegir la flecha en la lista o directamente en la red. Usa Quitar flecha, Comprobar red y los botones de zoom. En Rompe la red elige el ratón o el conejo según el ejercicio, retíralo y razona qué podría cambiar. Las relaciones de las fichas ampliadas son didácticas. No generan nuevas poblaciones simuladas.
+- **Descubre cómo funciona el ecosistema**. Cinco modalidades y diecisiete ejercicios. Clasifica varios elementos, explora un paisaje, relaciona seres vivos con condiciones ambientales, construye secuencias y argumenta correcciones. Puedes cambiar las respuestas y retirar pasos de una secuencia. Las fichas del paisaje señalan elementos visibles. Las secuencias expresan posibilidades.
 
 En cadenas, Mis pasos conserva los intentos y correcciones. Cambiar de ejercicio abre su configuración inicial. Reiniciar ejercicio vuelve a barajar las tarjetas sin borrar el historial o los ejercicios ya resueltos. El navegador conserva el último tablero utilizado en ecolab.f05d2.cadenas.
 
-En los otros juegos, en Mis respuestas se puede revisar el historial de la partida. Reiniciar juego y Volver a jugar sustituyen el registro de ese juego. Para conservar una copia, exporta antes de repetir.
+En los dos juegos nuevos cada ejercicio tiene su propio registro local bajo ecolab.f05d3. Pulsa Mis respuestas y correcciones para consultarlo. Reiniciar ejercicio sustituye el tablero y mantiene el historial. Las pestañas y los números permiten cambiar de ejercicio sin requisitos previos.
+
+## Meteorología de la reserva
+
+El indicador muestra temperatura y lluvia del mes activo. El agua disponible es otra variable. Las nubes y la lluvia representan el régimen mensual de forma simbólica. No son un pronóstico diario. La luz cambia suavemente con la animación activa. La preferencia de movimiento reducido detiene la deriva y aplica directamente el aspecto del mes. Reiniciar vuelve al mes 0 del experimento y Restaurar referencia borra las intervenciones.
 
 ## Revisión docente
 
-En Juegos educativos pulsa **Exportar retos y juegos en CSV**. Se descarga EcoLab-resultados.csv en UTF-8 con separador de punto y coma. Conserva las catorce filas históricas y añade Cadenas ampliadas al guardar la nueva actividad. La fila antigua de cadenas corresponde a F05d. Los retos incluyen predicción, configuración del experimento, respuesta y explicación. Los juegos incluyen los intentos y el último mensaje. Las entradas que podrían interpretarse como fórmulas se protegen con un apóstrofo. Las respuestas abiertas se revisan manualmente. No escribas datos personales.
+En Juegos educativos pulsa **Exportar retos y juegos en CSV**. Se descarga EcoLab-resultados.csv en UTF-8 con separador de punto y coma. Conserva las catorce filas históricas y añade Cadenas ampliadas al guardar la nueva actividad. Las tres filas de juegos originales corresponden a F05d. Se añade una fila por ejercicio nuevo guardado. Los retos incluyen predicción, configuración del experimento, respuesta y explicación. Los juegos incluyen los intentos y el último mensaje. Las entradas que podrían interpretarse como fórmulas se protegen con un apóstrofo. Las respuestas abiertas se revisan manualmente. No escribas datos personales.
 
-El navegador guarda las partidas en ecolab.f05d.juego.1 a .3. Si se bloquea el almacenamiento, el juego avisa y el progreso nuevo no persistirá. Para separar los historiales en equipos compartidos, utiliza un perfil de navegador distinto por grupo y exporta antes de cambiar.
+El navegador mantiene las partidas antiguas en ecolab.f05d.juego.1 a .3. Si se bloquea el almacenamiento, el juego avisa y el progreso nuevo no persistirá. Para separar los historiales en equipos compartidos, utiliza un perfil de navegador distinto por grupo y exporta antes de cambiar.
 
 ## Diez retos guiados y una investigación libre
 
@@ -48,17 +52,17 @@ npm run dev
 npm test
 npm run build
 npm run preview
-node scripts/standalone.mjs EcoLab-F05d2.html
+node scripts/standalone.mjs EcoLab-F05d3.html
 ~~~
 
 Para reproducir las comprobaciones de navegador instala Chromium con npx playwright install chromium o define ECOLAB_BROWSER con la ruta del ejecutable de Chrome. Las pruebas aceptan el HTML local.
 
 ~~~sh
-node tests/browser.mjs EcoLab-F05d2.html
-node tests/classroom.mjs EcoLab-F05d2.html
-node tests/environment-ui.mjs EcoLab-F05d2.html
-node tests/extremes.mjs EcoLab-F05d2.html
-node tests/challenges.mjs EcoLab-F05d2.html capturas
+node tests/browser.mjs EcoLab-F05d3.html
+node tests/classroom.mjs EcoLab-F05d3.html
+node tests/environment-ui.mjs EcoLab-F05d3.html
+node tests/extremes.mjs EcoLab-F05d3.html
+node tests/challenges.mjs EcoLab-F05d3.html capturas
 node tests/flows.mjs
 node tests/climate-check.mjs
 node tests/v2.mjs
@@ -67,11 +71,14 @@ node tests/retos-science.mjs
 python tests/f05c2.py
 node tests/f05c2.mjs
 node tests/report-f05c2.mjs
-node tests/expanded.mjs EcoLab-F05d2.html capturas
-node tests/upgrade-d.mjs ruta/al/anterior/EcoLab-F05c2.html EcoLab-F05d2.html
-node tests/games.mjs EcoLab-F05d2.html capturas-otros
-node tests/chains.mjs EcoLab-F05d2.html capturas
+node tests/expanded.mjs EcoLab-F05d3.html capturas
+node tests/upgrade-d.mjs ruta/al/anterior/EcoLab-F05c2.html EcoLab-F05d3.html
+node tests/workshop.mjs EcoLab-F05d3.html capturas
+node tests/weather-d3.mjs EcoLab-F05d3.html capturas
+node tests/performance.mjs EcoLab-F05d3.html normal
+node tests/performance.mjs EcoLab-F05d3.html rain
+node tests/chains.mjs EcoLab-F05d3.html capturas
 node scripts/catalog-d2.mjs
 ~~~
 
-Python requiere NumPy y SciPy. Para regenerar series.csv ejecuta ensayos.py desde una carpeta temporal usando la ruta del script de pilot/v2 y pasa el CSV resultante como argumento de tests/v2.mjs. Los pilotos de la raíz de pilot y los informes F05b son históricos. Consulta docs/F05d2-catalogo.md, docs/F05d2-fuentes.md, logs/P-F05d-002.md, logs/P-F05d-001.md, logs/P-F05c-002.md, logs/Resultados-F05c2.md, logs/P-F05c-001.md y los anexos F05c de docs para interpretar esta entrega.
+Python requiere NumPy y SciPy. Para regenerar series.csv ejecuta ensayos.py desde una carpeta temporal usando la ruta del script de pilot/v2 y pasa el CSV resultante como argumento de tests/v2.mjs. Los pilotos de la raíz de pilot y los informes F05b son históricos. La prueba games.mjs es histórica y corresponde a F05d2. Consulta logs/P-F05d-003.md, logs/Rendimiento-F05d3.md, docs/F05d2-catalogo.md, docs/F05d2-fuentes.md, logs/P-F05d-002.md, logs/P-F05d-001.md, logs/P-F05c-002.md, logs/Resultados-F05c2.md, logs/P-F05c-001.md y los anexos F05c de docs para interpretar esta entrega.
