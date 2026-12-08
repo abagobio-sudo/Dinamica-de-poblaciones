@@ -308,3 +308,9 @@ body { background:#edf2e8; color:#183e35; font-family:"Segoe UI",sans-serif; }
 @media(max-width:650px){.head-actions{flex-wrap:wrap;max-width:100%}.welcome header{flex-wrap:wrap}}
 
 .current-weather{font-size:.88rem;font-weight:700;color:#165b62}.water-chart{margin-top:.7rem}.water-chart text{font-size:13px;fill:#184035}@media(max-width:960px){.station-head{flex-wrap:wrap;height:auto}}
+
+/* F05e: foco sobre fondos claros y oscuros y lectura de las tarjetas. */
+body :is(button,input,select,summary,textarea):focus-visible{outline:3px solid #163f32;outline-offset:2px;box-shadow:0 0 0 2px #fff,0 0 0 6px #fff}
+.foodlab .netboard button{font-size:max(13px,1.15cqw)}
+.foodlab .netboard .plate{height:4.7cqw}
+@media(min-width:1000px){.station .scene-tools button,.station .scene-tools select,.station .scene-tools label,.station .timeline-controls button{font-size:max(13px,.82rem)}}

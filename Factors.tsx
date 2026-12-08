@@ -20,7 +20,7 @@ const factors=[
 ]
 const sequences=[
  ['Menos precipitaciones','Puede bajar el agua disponible','Podría crecer menos hierba','Podría faltar alimento al conejo','Todos los conejos desaparecen','Una sequía no determina por sí sola la extinción.'],
- ['Más precipitaciones','Puede subir el agua disponible','Podría crecer más hierba','Puede haber más comida para los conejos','La lluvia alimenta directamente al lince','La lluvia aporta agua, no energía alimentaria.'],
+ ['Más precipitaciones','Puede subir el agua disponible','Podría crecer más hierba','Puede haber más comida para los conejos','La lluvia alimenta directamente al lince','La lluvia cambia el agua disponible. El lince obtiene energía de sus presas.'],
  ['Mayor temperatura','Puede perderse agua más rápido','Podría reducirse el crecimiento vegetal','Podría faltar alimento a los herbívoros','El calor elimina directamente a los zorros','El modelo representa la pérdida de agua, sin mortalidad térmica directa.'],
  ['Menos alimento vegetal','Los conejos podrían obtener menos energía','Podría haber menos conejos','El lince podría encontrar menos presas','El lince empieza a comer hierba','El lince es carnívoro y depende de sus presas.'],
  ['Menos ratones','El zorro podría encontrar menos ratones','Podría cazar más conejos','Podría cambiar la disponibilidad de presas del lince','El lince desaparece con seguridad','Compartir presa no garantiza un resultado concreto.']
@@ -46,7 +46,7 @@ export function Factors({m,n,r,write}:Props){
  <option disabled value="">Elige…</option>{categories.map((v,j)=><option key={v} value={j}>{v}</option>)}</select>{!!step&&<small className={a[i]===String(correct)?'good':'bad'}>{a[i]===String(correct)?'Bien. ':'Revisa. '}{notes[k]}</small>}</label>
  })}</div><button className="check" onClick={()=>{
  const errors=ids.filter((k,i)=>a[i]!==String(category(k)))
- write({done:!errors.length,step:1},errors.length?'Revisa '+errors.map(k=>name(k)+' ('+notes[k]+')').join(', ')+'. Consulta las pistas de cada tarjeta.':'Todas correctas. Un resto orgánico se distingue de un ser vivo y de una condición del medio.')
+ write({done:!errors.length,step:1},errors.length?'Revisa '+errors.map(name).join(', ')+'. Lee la pista de cada tarjeta marcada con «Revisa».':'Todas correctas. Un resto orgánico se distingue de un ser vivo y de una condición del medio.')
  }}>Comprobar clasificación</button></>
  }
  if(m===1)return <><h2>{done?'Has identificado los seis elementos':'Señala '+targets[step]}</h2><p>Observa el paisaje. Selecciona la ilustración que corresponde a la pista.</p>

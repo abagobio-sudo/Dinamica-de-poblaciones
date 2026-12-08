@@ -62,15 +62,15 @@ export function Network({m,n,r,write}:Props){
  ['¿Qué posible efecto indirecto investigarías?','Cambio en la captura de ratones por el zorro','El ratón pierde al conejo como alimento','La red sugiere posibilidades. No permite calcular si habrá más o menos ratones.']
  ]:[
  ['¿Quién pierde una presa directa?','Lechuza','Lince ibérico','La lechuza come ratones. El lince tiene al conejo como presa en esta red.'],
- ['¿Qué alimento podría quedar más disponible?','Bellotas','Lechuzas','Los ratones consumen bellotas. También las consumen los conejos.'],
+ ['¿Qué alimento podría quedar más disponible?','Bellotas','Lechuzas','En este juego, los ratones y los conejos pueden comer bellotas. El simulador solo calcula el consumo de bellotas por ratones.'],
  ['¿Con quién compartía la lechuza esa presa?','Zorro','Lince ibérico','El zorro también caza ratones y puede recurrir a conejos o moras.'],
  ['¿Qué consecuencia indirecta podrías investigar?','El zorro podría cazar más conejos','El conejo se queda sin ratones para comer','La dieta del zorro podría cambiar. La red por sí sola no predice cifras ni aumentos obligatorios.']
  ]):[[n?'¿Quién puede comer frutos y cazar ratones?':'¿Qué presa comparten la lechuza y el zorro?',n?'Zorro':'Ratón de campo',n?'Lechuza':'Conejo',n?'El zorro puede comer moras y ratones. Es omnívoro.':'El ratón sirve de alimento tanto al zorro como a la lechuza.']]
  const question=quiz[m===3?r.step-1:0]
  const ask=!r.done&&(m===3?removed:complete&&m===0)
  return <><h2>{['Une el alimento con quien lo come','Organiza las tarjetas y completa la red','Repara las flechas sin perder las correctas',removed?'¿Qué podría cambiar sin '+label(victim).toLowerCase()+'?':'Selecciona y elimina '+label(victim).toLowerCase()][m]}</h2>
- <p>Alimento → consumidor · «sirve de alimento a». {m===3?'Explora conexiones posibles, sin predecir cifras.':'Pulsa dos tarjetas. Selecciona una flecha para quitarla.'}</p>
- <div className="nettools"><button onClick={()=>scale(Math.max(.75,zoom-.25))}>−</button><b>{Math.round(zoom*100)} %</b><button onClick={()=>scale(Math.min(2,zoom+.25))}>+</button>
+ <p>Alimento → consumidor · «sirve de alimento a». {m===3?'Explora conexiones posibles, sin predecir cifras.':'Pulsa el alimento y después el consumidor. Selecciona una flecha para quitarla.'}</p>
+ <div className="nettools"><button onClick={()=>scale(Math.max(.75,zoom-.25))} aria-label="Reducir red">−</button><b>{Math.round(zoom*100)} %</b><button onClick={()=>scale(Math.min(2,zoom+.25))} aria-label="Ampliar red">+</button>
  <span>Arrastra para mover o usa las teclas de dirección.</span>
  {selected&&<b>{label(selected)}</b>}
  {m!==3&&!r.done&&<button className="check" onClick={()=>{const e=wrong[0];mark(e||'');write({done:complete&&m!==0},e?edgeName(e)+' · '+verdict(e[0],e[1],[]):missing.length?'Enlaces ausentes: '+missing.length+'. Busca quién come de '+label(missing[0][0]).toLowerCase()+'.':'Todas las flechas son correctas. '+(m===0?quiz[0][0]:'Compara las distintas dietas.'))}}>Comprobar red</button>}

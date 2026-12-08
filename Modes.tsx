@@ -1,4 +1,4 @@
-import sceneImage from '../assets/reserva.jpg?inline'
+import sceneImage from '../assets/reserva.jpg'
 export type Mode='free'|'teacher'
 export interface ActivityRules { populations:boolean; temperature:boolean; rain:boolean }
 export const activities:Record<Mode,ActivityRules>={

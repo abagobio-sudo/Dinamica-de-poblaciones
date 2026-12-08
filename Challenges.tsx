@@ -64,6 +64,8 @@ function Activity({id,back,reset}:{id:number;back:()=>void;reset:()=>void}){
  const [playing,play]=useState(false)
  const [group,select]=useState<StateId>(watched[id][0])
  const [data,show]=useState(false)
+ const focusData=useCallback((el:HTMLElement|null)=>el?.focus(),[])
+ function closeData(){show(false);document.getElementById('review-data')?.focus()}
  const [checkpoint,advance]=useState(0)
  const fallback=useCallback(()=>{setFault(true);setView(false)},[])
  const series=useMemo(()=>{
@@ -93,10 +95,10 @@ function Activity({id,back,reset}:{id:number;back:()=>void;reset:()=>void}){
  function report(){
    const pair=(k:Group,a:number,b:number)=>organisms[k].name+' ('+delta(k,a)+' → '+delta(k,b)+')'
    const [a,b,c]=stops[id]
-   const summary='En este ensayo, del mes '+a+' al '+c+' frente a la referencia: '+rows.map(k=>pair(k,a,c)).join(', ')+'. '
+   const summary='Biomasa frente a la referencia, del mes '+a+' al '+c+' · '+rows.map(k=>pair(k,a,c)).join(', ')+'. '
    const climate='Agua disponible: '+water(0)+' → '+water(a)+' → '+water(c)+'. '
    const evidence=rows.map(k=>({k,d:series[b].biomass[k]/baseline[b].biomass[k]-1})).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))[0]
-   const extra='En el mes '+b+', el mayor cambio de estos grupos fue el de '+organisms[evidence.k].name.toLowerCase()+' ('+delta(evidence.k,b)+'). '
+   const extra='En el mes '+b+', la mayor diferencia porcentual fue la de '+organisms[evidence.k].name.toLowerCase()+' ('+delta(evidence.k,b)+'). '
    const why=[
     'Los ratones comen bellotas. Al repartirse un alimento limitado, cada uno puede conseguir menos. Zorros y lechuzas dependen de las presas disponibles.',
     'Zorros y lechuzas cazan ratones. Si uno deja de cazarlos, cambia la comida disponible para el otro. Así compiten de forma indirecta. Los ratones también consumen bellotas.',
@@ -110,9 +112,9 @@ function Activity({id,back,reset}:{id:number;back:()=>void;reset:()=>void}){
  }
  function conclude(){
    const result=id<4?[
-    'Sin depredadores, al mes 12 los conejos cambian '+delta('C',12)+' y los ratones '+delta('R',12)+'. Al mes 30 quedan menos bellotas ('+delta('E',30)+'). Cada presa encuentra menos alimento al crecer su grupo. El crecimiento se frena y puede invertirse. Esto no implica siempre un colapso.',
-    'Al mes 12 hay más hierba accesible ('+delta('P',12)+') porque comen menos conejos. El lince depende del conejo. El zorro también come ratones. Al mes 60 el conejo está en '+delta('C',60)+', el lince en '+delta('X',60)+' y el zorro en '+delta('Z',60)+'. Recuperar presas tarda en traducirse en nuevos depredadores.',
-    'El agua baja primero, del '+water(0)+' al '+water(1)+' en un mes. Al mes 30 las herbáceas cambian '+delta('P',30)+' y los conejos '+delta('C',30)+'. Con menos agua se produce menos alimento y después cambian los consumidores.',
+    'Sin depredadores, al mes 12 los conejos cambian '+delta('C',12)+' y los ratones '+delta('R',12)+'. Al mes 30 quedan menos bellotas ('+delta('E',30)+'). Más presas pueden agotar parte del alimento disponible. El crecimiento se frena y puede invertirse. Esto no implica siempre un colapso.',
+    'Al mes 12 hay más hierba accesible ('+delta('P',12)+') porque hay menos conejos consumiéndola. El lince depende del conejo. El zorro también come ratones. Al mes 60 el conejo está en '+delta('C',60)+', el lince en '+delta('X',60)+' y el zorro en '+delta('Z',60)+'. Aunque vuelvan las presas, los depredadores necesitan tiempo para reproducirse.',
+    'El agua pasa del '+water(0)+' al '+water(1)+' en un mes. Al mes 30 las herbáceas cambian '+delta('P',30)+' y los conejos '+delta('C',30)+'. Con menos agua se produce menos alimento y después cambian los consumidores.',
     'El agua pasa del '+water(30)+' al '+water(42)+' en doce meses. Al mes 60 la hierba está en '+delta('P',60)+' y los zorros en '+delta('Z',60)+'. Las plantas necesitan tiempo para crecer. Recuperar animales también requiere alimento y reproducción.'
    ][id]:report()
    finish(result);record(result)
@@ -141,11 +143,11 @@ function Activity({id,back,reset}:{id:number;back:()=>void;reset:()=>void}){
  {id===8&&<label>Temperatura · {temperature} °C<input type="range" min="20" max="35" step="1" value={temperature} onChange={e=>heat(+e.target.value)}/></label>}
  {[2,3,9].includes(id)&&<label>Lluvia · {rain} % · 20 °C<input type="range" min="0" max="200" step="10" value={rain} onChange={e=>setRain(+e.target.value)}/></label>}
  <button disabled={!ready} onClick={()=>{record();setPhase(2);play(true)}}>Iniciar simulación</button></>}
- {phase===2&&<><p>Agua disponible y cambios frente a la referencia por mes.</p>
+ {phase===2&&<><p>Agua disponible y variación de biomasa frente a la referencia. Las columnas indican meses.</p>
  <strong>Agua · {water(month)}</strong>
  <table><thead><tr><th>Grupo</th>{stops[id].map(m=><th key={m}>{m}</th>)}</tr></thead>
  <tbody><tr><th>Agua</th>{stops[id].map(m=><td key={m}>{m<=month?water(m):"·"}</td>)}</tr>{rows.map(k=><tr key={k}><th>{organisms[k].icon} {organisms[k].name}</th>{stops[id].map(m=><td key={m}>{m<=month?delta(k,m):'·'}</td>)}</tr>)}</tbody></table>
- {month===target&&<button onClick={()=>{play(false);if(checkpoint===2)setPhase(3);else advance(checkpoint+1)}}>{checkpoint===2?'Explicar lo observado':'Continuar al mes '+stops[id][checkpoint+1]}</button>}</>}
+ {month===target&&<button onClick={()=>{play(false);if(checkpoint===2)setPhase(3);else {advance(checkpoint+1);play(true)}}}>{checkpoint===2?'Explicar lo observado':'Continuar al mes '+stops[id][checkpoint+1]}</button>}</>}
  {phase===3&&<><details><summary>Tu predicción</summary>{prediction}</details><label>{prompts[id]}{!feedback&&<textarea aria-label="Mi explicación" maxLength={600} readOnly={!!feedback} value={answer} onChange={e=>explain(e.target.value)}/>}</label>
  {feedback?<div role="status"><details><summary>Tu respuesta</summary>{answer}</details><strong>Reto completado</strong><p>{feedback}</p></div>:<button disabled={!answer.trim()} onClick={conclude}>Contrastar explicación</button>}</>}
  </aside></div>
@@ -153,9 +155,9 @@ function Activity({id,back,reset}:{id:number;back:()=>void;reset:()=>void}){
  <AnimalControls current={current} baseline={baseline[month]} units={units} editable={editable} allowed={allowed} onEdit={edit}/>
  <section className="timeline card"><div className="timeline-controls"><strong>Mes {month}</strong>
  {phase===2&&month<target&&<><button onClick={()=>play(!playing)}>{playing?'Pausar':'Reanudar'}</button><button onClick={()=>{play(false);seek(target)}}>Ir al mes {target}</button></>}
- {phase===3&&<button onClick={()=>{play(false);show(true)}}>Gráficas y censos</button>}</div>
+ {phase===3&&<button id="review-data" aria-expanded={data} onClick={()=>{play(false);show(true)}}>Gráficas y censos</button>}</div>
  {phase===3&&<label className="timeline-slider">Revisar mes<input type="range" min={start} max={stops[id][2]} value={month} onChange={e=>seek(+e.target.value)}/></label>}</section>
- {data&&<section className="sheet"><button onClick={()=>show(false)}>Cerrar panel</button>
+ {data&&<section aria-label="Gráficas y censos" tabIndex={-1} ref={focusData} className="sheet" onKeyDown={e=>{if(e.key==="Escape")closeData()}}><button onClick={closeData}>Cerrar panel</button>
  <Compare series={series.slice(0,stops[id][2]+1)} base={baseline} month={month}/>
  <WaterChart series={series.slice(0,stops[id][2]+1)} month={month}/><CensusTable baseline={baseline[month]} current={current} group={group}/></section>}
  </main>

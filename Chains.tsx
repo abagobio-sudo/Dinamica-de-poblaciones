@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import atlas from '../assets/guia.png?inline'
+import atlas from '../assets/guia.png'
 import {cards,base,modes,levels,tasks,exercise,inspect,label,tr,storage,progress,type Progress} from './chainData.ts'
 import {shuffled} from './gameData.ts'
 import '../chains.css'

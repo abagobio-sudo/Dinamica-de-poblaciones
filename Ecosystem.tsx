@@ -19,7 +19,7 @@ export function Ecosystem({ baseline, current, selected, onSelect }: {
         const value = valueAt(current, id, metric)
         const reference = valueAt(baseline, id, metric)
         return <button key={id} type="button" className="organism" aria-pressed={selected === id} data-group={id}
-          aria-label={`Ver gráfica de ${name}`} onClick={() => onSelect(id)}>
+          aria-label={`Seleccionar ${name}`} onClick={() => onSelect(id)}>
           <span className="organism-icon" aria-hidden="true">{icon}</span>
           <span className="organism-info"><strong>{name}</strong><span>{role}</span></span>
           <span className="organism-value"><b>{formatReading(value, metric)}</b><span>{metric === 'census' ? 'ind. estimados' : 'kg/km²'}</span></span>
@@ -36,7 +36,7 @@ export function Ecosystem({ baseline, current, selected, onSelect }: {
 
 const nodes = {
   P: [106, 38], E: [106, 100], T: [106, 162],
-  C: [605, 38], R: [605, 100], D: [605, 162],
+  C: [365, 38], R: [365, 100], D: [365, 162],
   X: [624, 38], Z: [624, 100], L: [624, 162],
 } as const
 
@@ -44,7 +44,7 @@ export function FoodWeb() {
   return <section id="red" className="card food-web" aria-labelledby="food-title">
     <details className="disclosure" open>
       <summary id="food-title">Red trófica 2D</summary>
-      <p className="muted">Cada flecha va del recurso al consumidor. La red representa las relaciones incluidas en el modelo.</p>
+      <p className="muted">Cada flecha va del recurso al consumidor. Se muestran los siete enlaces del simulador. La encina produce bellotas, que son alimento para el ratón. El juego incluye otras relaciones documentadas.</p>
       <svg className="network" viewBox="0 0 730 196" role="img" aria-labelledby="web-diagram-title web-diagram-description">
         <title id="web-diagram-title">Red trófica de EcoLab</title>
         <desc id="web-diagram-description">Nodos unidos por flechas del recurso al consumidor. La lista que sigue indica las siete relaciones.</desc>
