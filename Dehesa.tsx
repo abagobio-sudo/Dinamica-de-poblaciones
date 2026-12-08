@@ -47,11 +47,7 @@ export function Dehesa({ current, baseline, selected, onSelect, onFault, motion,
   const reading = valueAt(current, selected, metric)
   const baselineReading = valueAt(baseline, selected, metric)
 
-  return <section className="ecosystem dehesa" aria-labelledby="ecosystem-title">
-    <div className="ecosystem-head">
-      <div className="panel-title"><span className="eyebrow">VISTA DEL ECOSISTEMA</span><h2 id="ecosystem-title">Reserva mediterránea</h2></div>
-      <span className="month-chip">Mes {current.month} / 60{current.climate&&<small style={{display:"block"}}>{current.climate.temperature} °C · Lluvia {Math.round(current.climate.rain*100)} %</small>}</span>
-    </div>
+  return <section className="ecosystem dehesa" aria-label="Reserva mediterránea">
     <div className="scene-frame"><div className="scene-host" ref={host} data-motion={animate ? 'active' : 'stopped'} />
 
     </div>

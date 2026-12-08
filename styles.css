@@ -314,3 +314,5 @@ body :is(button,input,select,summary,textarea):focus-visible{outline:3px solid #
 .foodlab .netboard button{font-size:max(13px,1.15cqw)}
 .foodlab .netboard .plate{height:4.7cqw}
 @media(min-width:1000px){.station .scene-tools button,.station .scene-tools select,.station .scene-tools label,.station .timeline-controls button{font-size:max(13px,.82rem)}}
+
+@media(min-width:961px){.station .station-head{height:46px;margin-bottom:4px}.station .dock-title{margin:2px 0}.station .arena{height:clamp(365px,calc(100dvh - 250px),865px)}}

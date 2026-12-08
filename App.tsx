@@ -56,10 +56,7 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
 
-  async function toggleProjection() {
-    if (projection && document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
-    setProjection(!projection)
-  }
+
 
   function toggleFullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
@@ -101,7 +98,7 @@ export default function App() {
     <main id="contenido" tabIndex={-1} className={'station'+(projection?' classroom':'')}>
       <header className="station-head"><div className="wordmark"><span aria-hidden="true">❧</span> EcoLab</div>
       <h1>Simulador de ecosistemas</h1><span className="current-weather" role="status">{climateLabel}</span>
-      <div className="head-actions"><button onClick={()=>{setPlaying(false);setMode(undefined);setPanel("");if(document.fullscreenElement)void document.exitFullscreen()}}>Menú principal</button><button onClick={toggleProjection}>{projection?'Salir de proyección':'Modo proyección'}</button>
+      <div className="head-actions"><button onClick={()=>{setPlaying(false);setMode(undefined);setPanel("");if(document.fullscreenElement)void document.exitFullscreen()}}>Menú principal</button>
       <button onClick={toggleFullscreen}>{fullscreen?'Salir de pantalla completa':'Pantalla completa'}</button></div></header>
       {graphicsFault && <p className="graphics-notice" role="status">WebGL no está disponible. EcoLab continúa en la vista 2D.</p>}
       <div className="arena">

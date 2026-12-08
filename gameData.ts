@@ -45,10 +45,10 @@ export function read(i:number):Game{
  try{return JSON.parse(localStorage.getItem(key(i))||'null')??fresh()}catch{return fresh()}
 }
 export function csv(){
- const rows=[['Actividad','Estado','Predicción','Experimento','Respuesta o intentos','Retroalimentación']]
+ const rows=[['Actividad','Estado','Predicción','Experimento','Respuesta o intentos','Retroalimentación','ID reto','ID intento','Fecha ISO','Resultados experimentales','Autoevaluación']]
  for(let i=1;i<=11;i++){
- const r=JSON.parse(localStorage.getItem('ecolab.f05c.reto.'+i)||'null')
- rows.push(['Reto '+i,r?.completed?'Completado':r?'En curso':'Pendiente',r?.prediction??'',JSON.stringify(r?.experiment??''),r?.answer??'',r?.feedback??''])
+ const latest=JSON.parse(localStorage.getItem('ecolab.f05c.reto.'+i)||'null')
+ for(const r of [...(latest?.history??[]),latest])rows.push(['Reto '+i,r?.completed?'Completado':r?'En curso':'Pendiente',r?.prediction??'',JSON.stringify(r?.experiment??''),r?.answer??'',r?.feedback??'',String(i),r?.attemptId??'',r?.date??'',r?.results?JSON.stringify(r.results):'',r?.selfAssessment??''])
  }
  titles.forEach((title,i)=>{
  const r=read(i)
@@ -58,5 +58,5 @@ export function csv(){
  if(h)rows.push(['Cadenas ampliadas',h.solved.length===13?'Completado':'En curso','',h.path.map(label).join(' → '),h.log.join(' | '),h.solved.join(' / ')])
  rows.push(...extraRows())
  const quote=(v:string)=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'
- return '\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')
+ return '\uFEFF'+rows.map(row=>row.concat(Array(rows[0].length-row.length).fill("")).map(quote).join(';')).join('\r\n')
 }

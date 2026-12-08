@@ -21,3 +21,5 @@
 .level small:last-child{color:#d5ecad;font-weight:600}
 .guide select{display:block;width:100%;margin:.5rem 0;padding:.6rem}
 .guide [role=status] p{font-size:.95rem}
+
+.guide .reflection{white-space:pre-line}.guide fieldset{margin:.5rem 0;border:0;padding:0;min-width:0}.guide fieldset label{display:flex;align-items:center;gap:.45rem;padding:.4rem;border-bottom:1px solid #ccd9cd;cursor:pointer;font-weight:500}.guide fieldset input{width:18px;min-height:18px;flex:none;accent-color:#175c45}.guide details{overflow-wrap:anywhere}.guide .lesson{line-height:1.45}.guide{overflow-y:auto}
