@@ -1,0 +1,7 @@
+Mes 18 · 220 segmentos de lluvia. Traslación vertical en cuatro dibujos: [
+  -2.8406193256378174,
+  -3.3486342430114746,
+  -1.0363370180130005,
+  -1.2055624723434448
+]
+Mes 30 · Sin dibujos de lluvia con la animación activa.
