@@ -1,0 +1,59 @@
+../../outputs/EcoLab-F05d2.html Referencia ac0781a6ea7d69910cfa4b3c9e2c929926b8e6ef22d1173b2d75e06d2fe186e7 74 89683
+../../outputs/EcoLab-F05d2.html Sequía prolongada 49f1882aa1500dca50f1647476be11b09699a9bfcf39e1a5ecf909bb3fcf6001 70 88645
+Mes 18 {
+  water: 0.41984019433886666,
+  waterScale: 0.7244309787161116,
+  dryness: 0.32777414248256864,
+  rain: 0.1,
+  temperature: 20,
+  shower: false
+}
+../../outputs/EcoLab-F05d2.html Ola de calor dc65684dd1a26ec0a94eeda203c6736255d55161f0ae54b34dc35843d9c8ec47 73 89611
+Mes 18 {
+  water: 0.6670868148798031,
+  waterScale: 0.9131585396850614,
+  dryness: 0.131767696135193,
+  rain: 1,
+  temperature: 35,
+  shower: false
+}
+../../outputs/EcoLab-F05d2.html Lluvias abundantes 79eb968bdd1ceedf6c2050b4df0db83ac12490573f4b71d67f52cb3145f006c7 78 90155
+Mes 18 {
+  water: 0.8888731656086867,
+  waterScale: 1.0540832305899086,
+  dryness: 0,
+  rain: 2,
+  temperature: 20,
+  shower: true
+}
+../../outputs/EcoLab-F05d2.html Lluvia con giro 99abe9b13d27bd09b76537dcaf9074c8e98142391105c51e2261e943e9355547 78 90155
+../../outputs/EcoLab-F05d4.html Referencia ac0781a6ea7d69910cfa4b3c9e2c929926b8e6ef22d1173b2d75e06d2fe186e7 74 89683
+../../outputs/EcoLab-F05d4.html Sequía prolongada 49f1882aa1500dca50f1647476be11b09699a9bfcf39e1a5ecf909bb3fcf6001 70 88645
+Mes 18 {
+  water: 0.41984019433886666,
+  waterScale: 0.7244309787161116,
+  dryness: 0.32777414248256864,
+  rain: 0.1,
+  temperature: 20,
+  shower: false
+}
+../../outputs/EcoLab-F05d4.html Ola de calor dc65684dd1a26ec0a94eeda203c6736255d55161f0ae54b34dc35843d9c8ec47 73 89611
+Mes 18 {
+  water: 0.6670868148798031,
+  waterScale: 0.9131585396850614,
+  dryness: 0.131767696135193,
+  rain: 1,
+  temperature: 35,
+  shower: false
+}
+../../outputs/EcoLab-F05d4.html Lluvias abundantes 79eb968bdd1ceedf6c2050b4df0db83ac12490573f4b71d67f52cb3145f006c7 78 90155
+Mes 18 {
+  water: 0.8888731656086867,
+  waterScale: 1.0540832305899086,
+  dryness: 0,
+  rain: 2,
+  temperature: 20,
+  shower: true
+}
+../../outputs/EcoLab-F05d4.html Lluvia con giro 99abe9b13d27bd09b76537dcaf9074c8e98142391105c51e2261e943e9355547 78 90155
+OK · clima, lluvia, agua, cobertura, bellotas, indicadores, reinicio y restauración. 5 comparaciones de lienzo.
