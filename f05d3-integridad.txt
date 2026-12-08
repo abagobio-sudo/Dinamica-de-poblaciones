@@ -1,0 +1,8 @@
+src\core\climate.ts SHA256 4a8068d1c001b915454f10190cb6f4b10a962ed91b0c3b253b3589fc85ecab61 = F05d2
+src\core\model.ts SHA256 ce873c69eb3e5dcbf81b711773b571776e6b270a24565499a1ffcf27afac75d9 = F05d2
+src\data\catalog.ts SHA256 11979ecf921446fd9f97c23da58ba2ff6926f094e518f3005983a3910b369dab = F05d2
+src\data\parametros.md SHA256 e71d61d8f6decb918f0b87cda6bac8960e02bfb64c01c4fcd69918dabbc89ded = F05d2
+src\data\units.ts SHA256 2978ed46364b79fae6780a76eb5f4e742874b26adf396a152a63f1ab78e342e7 = F05d2
+src\components\Challenges.tsx SHA256 808a609f5045b50d938ac9f9d9badbbf85f26239489a4d327505e83e596ad280 = F05d2
+src\components\chainData.ts SHA256 586a6597b0ee44b08686e830e5a76b4b062151a10336ac8857968c67022df79b = F05d2
+src\assets\guia.png SHA256 9ddcc99f4bd345cd5db1d7ee75a5143d7b79ae70bf442ed02e3413d3a013af35 = F05d2

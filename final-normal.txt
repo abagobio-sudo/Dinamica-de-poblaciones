@@ -1,0 +1,2 @@
+{"version":"158.0.8127.108","weather":"normal","viewport":[1280,720],"frames":80,"medianFps":19.92031870617779,"buffer":[507,205],"calls":"75","triangles":"90483"}
+{"version":"158.0.8127.108","weather":"normal","viewport":[1920,1080],"frames":47,"medianFps":11.58748552204559,"buffer":[802,399],"calls":"75","triangles":"90483"}

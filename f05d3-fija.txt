@@ -1,0 +1,4 @@
+{"version":"158.0.8127.108","weather":"normal","source":2,"viewport":[1280,720],"frames":89,"medianFps":22.172949049103707,"buffer":[554,224],"calls":"74","triangles":"89683"}
+{"version":"158.0.8127.108","weather":"normal","source":3,"viewport":[1280,720],"frames":87,"medianFps":21.691973902319702,"buffer":[554,224],"calls":"75","triangles":"90483"}
+{"version":"158.0.8127.108","weather":"rain","source":2,"viewport":[1280,720],"frames":80,"medianFps":19.685039388556216,"buffer":[554,224],"calls":"78","triangles":"90155"}
+{"version":"158.0.8127.108","weather":"rain","source":3,"viewport":[1280,720],"frames":84,"medianFps":21.05263157894737,"buffer":[554,224],"calls":"79","triangles":"92955"}

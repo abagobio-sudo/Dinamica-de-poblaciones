@@ -1,0 +1,31 @@
+Sequía prolongada {
+  clouds: 0,
+  light: 1.77,
+  water: 0.41984019433886666,
+  waterScale: 0.7244309787161116,
+  dryness: 0.32777414248256864,
+  rain: 0.1,
+  temperature: 20,
+  shower: false
+}
+Ola de calor {
+  clouds: 2,
+  light: 1.77,
+  water: 0.6670868148798031,
+  waterScale: 0.9131585396850614,
+  dryness: 0.131767696135193,
+  rain: 1,
+  temperature: 35,
+  shower: false
+}
+Lluvias abundantes {
+  clouds: 7,
+  light: 1.23,
+  water: 0.8888731656086867,
+  waterScale: 1.0540832305899086,
+  dryness: 0,
+  rain: 2,
+  temperature: 20,
+  shower: true
+}
+OK · 3 calendarios, avance, retroceso, giro, reinicio, referencia y movimiento reducido
