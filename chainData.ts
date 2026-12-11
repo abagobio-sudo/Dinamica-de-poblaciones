@@ -1,3 +1,4 @@
+import {store,checkGame} from './storage.ts'
 import {links} from '../data/catalog.ts'
 export const cards:Record<string,[string,string,string,string,number,string]>={
  P:['Herbáceas','Plantas herbáceas','Fotosíntesis','Las hojas y tallos alimentan a distintos herbívoros.',0,'las herbáceas'],
@@ -69,6 +70,6 @@ export function inspect(path:string[],m:number,n:number){
 }
 export const storage='ecolab.f05d2.cadenas'
 export function progress(){
- try{return JSON.parse(localStorage.getItem(storage)??'null') as Progress|null}catch{return null}
+ try{return JSON.parse(store.getItem(storage)??'null') as Progress|null}catch{return null}
 }
 export type Progress={mode:number;num:number;path:string[];bank:string[];checked:boolean;log:string[];solved:string[]}

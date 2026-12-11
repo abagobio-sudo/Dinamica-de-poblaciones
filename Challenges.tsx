@@ -1,3 +1,4 @@
+import {store,checkGame} from './storage.ts'
 import {lessons} from './lessons'
 import '../challenges.css'
 import {useCallback,useEffect,useMemo,useState} from 'react'
@@ -32,7 +33,7 @@ const phases=['Predice','Experimenta','Observa','Reflexiona','Aprende']
 type Units=Record<Animal,number>
 function key(id:number){return 'ecolab.f05c.reto.'+(id+1)}
 function completed(id:number){
- try{const r=JSON.parse(localStorage.getItem(key(id))??'null');return r?.completed||r?.history?.some((a:{completed:boolean})=>a.completed)}catch{return false}
+ try{const r=JSON.parse(store.getItem(key(id))??'null');return r?.completed||r?.history?.some((a:{completed:boolean})=>a.completed)}catch{return false}
 }
 
 export function Challenges({exit}:{exit:()=>void}){
@@ -103,10 +104,10 @@ function Activity({id,back,reset}:{id:number;back:()=>void;reset:()=>void}){
      experiment:phase>0?{units,rain,from:start,temperature,variable:id===10?chosen:undefined,previousDroughtMonths:start}:null,
      results,answer,feedback:revealed?lesson.text:'',selfAssessment,completed}
    try{
-     const old=JSON.parse(localStorage.getItem(key(id))||'null')
+     const old=JSON.parse(store.getItem(key(id))||'null')
      const {history=[],...previous}=old??{}
      if(old&&previous.attemptId!==attemptId)history.push(previous)
-     localStorage.setItem(key(id),JSON.stringify({...entry,history}))
+     store.setItem(key(id),JSON.stringify({...entry,history}))
      setSaved(true)
    }catch{setSaved(false)}
  }

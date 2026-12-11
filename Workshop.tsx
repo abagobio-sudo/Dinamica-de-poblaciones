@@ -1,10 +1,11 @@
+import {store,checkGame} from './storage.ts'
 import {useState} from 'react'
 import {books,counts,bookkey,saved,type RecordBook} from './workbook.ts'
 import {shuffled} from './gameData.ts'
 import {Network,initialNet} from './Network.tsx'
 import {Factors} from './Factors.tsx'
 import '../workshop.css'
-export type Props={m:number;n:number;r:RecordBook;write:(patch:Partial<RecordBook>,msg:string)=>void}
+export type Props={m:number;n:number;r:RecordBook;write:(patch:Partial<RecordBook>,msg:string,error?:string,part?:string)=>void}
 export function Workshop({book:b,back}:{book:number;back:()=>void}){
  const [m,mode]=useState(0),[n,num]=useState(0)
  const key=bookkey(b,m,n)
@@ -18,10 +19,13 @@ function Page({b,m,n,num}:{b:number;m:number;n:number;num:(v:number)=>void}){
  const [r,set]=useState(()=>saved(key)??fresh())
  const [fail,warn]=useState(false)
  const [version,reset]=useState(0)
- function write(patch:Partial<RecordBook>,msg:string){
+ function write(patch:Partial<RecordBook>,msg:string,error?:string,part?:string){
+ if(error!==undefined){
+  checkGame(b?'E':'R',m,n,books[b][m],!error,!!patch.done,error,msg+' | '+JSON.stringify(patch.answers??r.answers),part??String(r.step))
+ }
  const next={...r,...patch,message:msg,log:[...r.log,msg]}
  set(next)
- try{localStorage.setItem(key,JSON.stringify(next));warn(false)}catch{warn(true)}
+ try{store.setItem(key,JSON.stringify(next));warn(false)}catch{warn(true)}
  }
  const Activity=b?Factors:Network
  return <><div className="lesson"><div className="variants"><b>Ejercicio</b>{Array.from({length:counts[b][m]},(_,i)=><button key={i} aria-label={'Ejercicio '+(i+1)} aria-pressed={i===n} onClick={()=>num(i)}>{i+1}{(i===n?r:saved(bookkey(b,m,i)))?.done?' ✓':''}</button>)}</div>

@@ -1,3 +1,4 @@
+import {store,checkGame} from './storage.ts'
 import {useState} from 'react'
 import atlas from '../assets/guia.png'
 import {cards,base,modes,levels,tasks,exercise,inspect,label,tr,storage,progress,type Progress} from './chainData.ts'
@@ -30,7 +31,7 @@ export function Chains({back}:{back:()=>void}){
  const report=inspect(path,m,n)
  const done=g.checked&&report.ok
  function save(next:Progress){
-  set(next);pick('');try{localStorage.setItem(storage,JSON.stringify(next));warn(false)}catch{warn(true)}
+  set(next);pick('');try{store.setItem(storage,JSON.stringify(next));warn(false)}catch{warn(true)}
  }
  function change(mode:number,num:number){
   toggle(false)
@@ -48,6 +49,7 @@ export function Chains({back}:{back:()=>void}){
  function verify(){
   const title=modes[m]+' '+(n+1)
   const result=[...report.errors,...report.pairs.map(p=>p.text)].join(' ')
+  checkGame('C',m,n,modes[m],report.ok,report.ok,report.ok?'':report.errors.join(' / ')||'Enlace incorrecto',path.map(label).join(' → ')+' · '+result)
   save({...g,checked:true,solved:report.ok?[...new Set([...g.solved,title])]:g.solved,log:entry(path.map(label).join(' → ')+' · '+(report.ok?'Resuelta':'Revisar')+' · '+result)})
  }
  return <main className="foodlab">

@@ -46,19 +46,19 @@ export function Factors({m,n,r,write}:Props){
  <option disabled value="">Elige…</option>{categories.map((v,j)=><option key={v} value={j}>{v}</option>)}</select>{!!step&&<small className={a[i]===String(correct)?'good':'bad'}>{a[i]===String(correct)?'Bien. ':'Revisa. '}{notes[k]}</small>}</label>
  })}</div><button className="check" onClick={()=>{
  const errors=ids.filter((k,i)=>a[i]!==String(category(k)))
- write({done:!errors.length,step:1},errors.length?'Revisa '+errors.map(name).join(', ')+'. Lee la pista de cada tarjeta marcada con «Revisa».':'Todas correctas. Un resto orgánico se distingue de un ser vivo y de una condición del medio.')
+ write({done:!errors.length,step:1},errors.length?'Revisa '+errors.map(name).join(', ')+'. Lee la pista de cada tarjeta marcada con «Revisa».':'Todas correctas. Un resto orgánico se distingue de un ser vivo y de una condición del medio.',errors.length?'Clasificación incorrecta':'','clasificación')
  }}>Comprobar clasificación</button></>
  }
  if(m===1)return <><h2>{done?'Has identificado los seis elementos':'Señala '+targets[step]}</h2><p>Observa el paisaje. Selecciona la ilustración que corresponde a la pista.</p>
  <div className="valley"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#87b6a0" d="M0 170L110 55L250 140L400 60L600 170L790 88L1000 170V400H0Z"/><path fill="#b2ce72" d="M0 170Q220 90 490 190T1000 130V400H0Z"/><path fill="#6ba454" d="M0 218Q350 150 560 270T1000 212V400H0Z"/><ellipse cx="661" cy="278" rx="178" ry="63" fill="#a9d9c9"/><ellipse cx="661" cy="272" rx="160" ry="54" fill="#4fa5bd"/></svg>
- {scenes[n].map((k,i)=><button key={k} style={{left:locations[i][0]+'%',top:locations[i][1]+'%'}} aria-label={name(k)} disabled={done} className={i<step?'found':''} onClick={()=>write(i===step?{step:step+1,done:step===5}:{},name(k)+' · '+(i===step?'Bien. ':'Busca '+targets[step]+'. ')+notes[k])}><Picture k={k}/>{i<step&&name(k)}</button>)}</div></>
+ {scenes[n].map((k,i)=><button key={k} style={{left:locations[i][0]+'%',top:locations[i][1]+'%'}} aria-label={name(k)} disabled={done} className={i<step?'found':''} onClick={()=>write(i===step?{step:step+1,done:step===5}:{},name(k)+' · '+(i===step?'Bien. ':'Busca '+targets[step]+'. ')+notes[k],i===step?'':'Elemento distinto del solicitado')}><Picture k={k}/>{i<step&&name(k)}</button>)}</div></>
  if(m===2){
  const [who,right,why]=factors[n]
  return <><h2>{['¿Qué necesita la planta para la fotosíntesis entre estas opciones?','¿Qué interviene en la puesta, la respiración de renacuajos y la actividad de la rana?','¿Qué influye en la hidratación y el confort térmico del conejo?'][n]}</h2><p>Elige todas las relaciones directas que responden a la pregunta. Una condición ambiental no es una comida.</p>
  <div className="tiles"><div><Picture k={who}/><b>{name(who)}</b></div>{order([...['sWrv','Whosr','Whov'][n]]).map(k=><button key={k} aria-pressed={a.includes(k)} onClick={()=>write({done:false,answers:a.includes(k)?a.filter(v=>v!==k):[...a,k]},(a.includes(k)?'Retirado ':'Elegido ')+name(k))}><Picture k={k}/>{name(k)}</button>)}</div>
  <button className="check" onClick={()=>{
  const extra=a.filter(k=>!right.includes(k)),miss=[...right].filter(k=>!a.includes(k))
- write({done:!extra.length&&!miss.length},(extra.length?extra.map(name).join(', ')+': no responde directamente a esta pregunta. ':'')+(miss.length?'Faltan '+miss.map(name).join(', ')+'. ':'')+why)
+ write({done:!extra.length&&!miss.length},(extra.length?extra.map(name).join(', ')+': no responde directamente a esta pregunta. ':'')+(miss.length?'Faltan '+miss.map(name).join(', ')+'. ':'')+why,extra.length?'Selección no pertinente':miss.length?'Dependencia omitida':'')
  }}>Comprobar relaciones</button></>
  }
  if(m===3){
@@ -68,13 +68,13 @@ export function Factors({m,n,r,write}:Props){
  <div className="tiles">{order(['1','2','3','4']).map(k=><button key={k} disabled={a.includes(k)||a.length===3} onClick={()=>write({answers:[...a,k]},'Añadida · '+q[+k])}>{q[+k]}</button>)}</div>
  <button className="check" onClick={()=>{
  const bad=['1','2','3'].findIndex((v,i)=>a[i]!==v)
- write({done:bad<0},bad<0?'Ruta plausible. Otros factores pueden cambiar el resultado.':a.includes('4')?q[5]:'Después de «'+q[bad]+'» piensa en el paso intermedio «'+q[bad+1]+'».')
+ write({done:bad<0},bad<0?'Ruta plausible. Otros factores pueden cambiar el resultado.':a.includes('4')?q[5]:'Después de «'+q[bad]+'» piensa en el paso intermedio «'+q[bad+1]+'».',bad<0?'':'Secuencia incorrecta')
  }}>Comprobar secuencia</button></>
  }
  const q=claims[n]
  return <><h2>«{q[0]}»</h2><p>{step?'Ahora elige la razón que justifica la corrección.':'Elige la corrección y después explica por qué.'}</p>
  <div className="tiles">{order(step?['3','4']:['1','2']).map(k=><button disabled={done} key={k} onClick={()=>{
  const ok=k==='1'||k==='3'
- write({answers:[...a,q[+k]],step:ok?1:step,done:k==='3'},q[+k]+' · '+(ok?(step?'Bien razonado.':'Ahora justifica tu elección.'):'Revisa esa idea. '+q[3]))
+ write({answers:[...a,q[+k]],step:ok?1:step,done:k==='3'},q[+k]+' · '+(ok?(step?'Bien razonado.':'Ahora justifica tu elección.'):'Revisa esa idea. '+q[3]),ok?'':step?'Justificación incorrecta':'Elección incorrecta')
  }}>{q[+k]}</button>)}</div></>
 }

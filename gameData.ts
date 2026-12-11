@@ -1,3 +1,4 @@
+import {store,checkGame} from './storage.ts'
 import {extraRows} from './workbook.ts'
 import {progress,label} from './chainData.ts'
 import {links,states,type StateId} from '../data/catalog.ts'
@@ -42,12 +43,12 @@ export function fresh(){
 }
 export type Game=ReturnType<typeof fresh>
 export function read(i:number):Game{
- try{return JSON.parse(localStorage.getItem(key(i))||'null')??fresh()}catch{return fresh()}
+ try{return JSON.parse(store.getItem(key(i))||'null')??fresh()}catch{return fresh()}
 }
 export function csv(){
  const rows=[['Actividad','Estado','Predicción','Experimento','Respuesta o intentos','Retroalimentación','ID reto','ID intento','Fecha ISO','Resultados experimentales','Autoevaluación']]
  for(let i=1;i<=11;i++){
- const latest=JSON.parse(localStorage.getItem('ecolab.f05c.reto.'+i)||'null')
+ const latest=JSON.parse(store.getItem('ecolab.f05c.reto.'+i)||'null')
  for(const r of [...(latest?.history??[]),latest])rows.push(['Reto '+i,r?.completed?'Completado':r?'En curso':'Pendiente',r?.prediction??'',JSON.stringify(r?.experiment??''),r?.answer??'',r?.feedback??'',String(i),r?.attemptId??'',r?.date??'',r?.results?JSON.stringify(r.results):'',r?.selfAssessment??''])
  }
  titles.forEach((title,i)=>{
