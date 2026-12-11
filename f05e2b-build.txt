@@ -1,0 +1,20 @@
+
+> ecolab-f05e2b@0.5.10 build
+> tsc --noEmit && vite build
+
+vite v7.2.2 building client environment for production...
+transforming...
+✓ 80 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       0.47 kB │ gzip:   0.31 kB
+dist/assets/reserva-Blj5UnjR.jpg     74.38 kB
+dist/assets/guia-BloKkvPt.png     2,365.36 kB
+dist/assets/index-CU5Imnxh.css       38.41 kB │ gzip:   9.80 kB
+dist/assets/index-DuhKx4cQ.js       884.33 kB │ gzip: 257.11 kB
+✓ built in 10.71s
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
