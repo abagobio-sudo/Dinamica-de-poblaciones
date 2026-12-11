@@ -1,0 +1,12 @@
+Separación entre perfiles, ausencia y sesión OK
+Pretest 7 [
+  3, 5, 0, 4, 9,
+  2, 1, 8, 6, 7
+] [ 'B', 'A', 'D', 'C' ]
+Postest 10 [
+  2, 7, 1, 5, 9,
+  0, 8, 6, 4, 3
+] [ 'B', 'C', 'D', 'A' ]
+EcoLab_DEMO_FICTICIO.xlsx
+EcoLab_DEMO_FICTICIO_CSV.zip
+OK · reanudación, entregas inmutables, corrección, reto, juego, descargas y borrado selectivo

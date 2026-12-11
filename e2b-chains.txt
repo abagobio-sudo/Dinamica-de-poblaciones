@@ -1,0 +1,14 @@
+A1 PCX
+A2 ERL
+B1 PCZ, PCX, ECZ, ECX, ERZ, ERL
+B2 PSIG, PSFN, POFN
+C1 PCX
+C2 ERL
+D1 PSIG, PSFN, POFN
+D2 PSFNA, POFNA
+E1 PCZ, PCX, ECZ, ECX, ERL, ERZ
+E2 PCX, PCZ
+E3 PCX
+E4 PCX, PCZ
+E5 PCX, PCZ
+OK · 13 ejercicios, clic, teclado, arrastre, intercambio, retirada, diagnóstico por flecha, pista, reinicio, persistencia, 14 registros intactos, CSV, sin peticiones externas.

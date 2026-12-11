@@ -1,0 +1,17 @@
+1 Al desaparecer los depredadores, los herbívoros pueden aumentar porque menos animales se alimentan de ellos. Sin embargo, el alimento disponible es limitado, lo que condiciona el crecimiento de sus poblaciones.
+2 Al disminuir la población de conejos, sus depredadores disponen de menos alimento y sus poblaciones pueden reducirse. Al mismo tiempo, las plantas pueden crecer más porque disminuye el número de animales que las consumen.
+3 La disminución de las precipitaciones reduce la cantidad de agua disponible y limita el crecimiento de las plantas. Al haber menos alimento, pueden disminuir las poblaciones de herbívoros y, posteriormente, las de sus depredadores.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Ir al mes 31', exact: true })
+
+    at click (C:\Users\abago\Documents\Codex\2026-12-02\quie\work\EcoLab-F05e2b\tests\challenges.mjs:19:30)
+    at C:\Users\abago\Documents\Codex\2026-12-02\quie\work\EcoLab-F05e2b\tests\challenges.mjs:43:51 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

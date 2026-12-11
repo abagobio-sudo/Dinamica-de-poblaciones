@@ -1,0 +1,8 @@
+5 El aumento de los ratones provoca un mayor consumo de bellotas y proporciona más alimento a sus depredadores. La reducción del alimento disponible y el aumento de la depredación pueden provocar posteriormente una disminución de los ratones.
+6 Al desaparecer las lechuzas, los ratones tienen menos depredadores y su población puede aumentar. Este aumento puede favorecer a los zorros, que también se alimentan de ratones.
+7 Cuando aumenta la población de conejos, también aumenta el consumo de vegetación. Si el alimento empieza a escasear, la población de conejos puede disminuir. Además, su aumento inicial puede favorecer a los depredadores que se alimentan de ellos.
+8 Los zorros se alimentan de conejos y ratones. Su desaparición puede aumentar la disponibilidad de estas presas para otros depredadores, como los linces y las lechuzas, modificando indirectamente sus poblaciones.
+9 El aumento de la temperatura puede favorecer la evaporación y reducir el agua disponible, incluso si las precipitaciones no disminuyen. La menor disponibilidad de agua puede limitar el crecimiento vegetal y afectar indirectamente a las poblaciones animales.
+10 El aumento de las precipitaciones puede incrementar la disponibilidad de agua y favorecer el crecimiento de las plantas. Esto puede proporcionar más alimento a los herbívoros y, posteriormente, a sus depredadores.
+11 Los componentes de un ecosistema están relacionados entre sí. Una modificación puede producir consecuencias directas e indirectas sobre diferentes organismos y recursos. Para comprender estos cambios es necesario observar los resultados y compararlos con la situación inicial.
+OK · siete secuencias, registros anteriores intactos, sincronización, registro y reinicio

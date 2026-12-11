@@ -1,0 +1,6 @@
+1 Al desaparecer los depredadores, los herbívoros pueden aumentar porque menos animales se alimentan de ellos. Sin embargo, el alimento disponible es limitado, lo que condiciona el crecimiento de sus poblaciones.
+2 Al disminuir la población de conejos, sus depredadores disponen de menos alimento y sus poblaciones pueden reducirse. Al mismo tiempo, las plantas pueden crecer más porque disminuye el número de animales que las consumen.
+3 La disminución de las precipitaciones reduce la cantidad de agua disponible y limita el crecimiento de las plantas. Al haber menos alimento, pueden disminuir las poblaciones de herbívoros y, posteriormente, las de sus depredadores.
+4 Cuando vuelven las precipitaciones, aumenta la disponibilidad de agua y las plantas pueden recuperarse. Sin embargo, las poblaciones animales pueden necesitar más tiempo para recuperarse, ya que dependen de la disponibilidad de alimento y de su reproducción.
+Persistencia, repetición y CSV OK
+OK · cuatro secuencias, continuidad, sincronización, registro y reinicio

@@ -1,0 +1,6 @@
+Resumen 1 filas verificadas
+Pretest 10 filas verificadas
+Postest 10 filas verificadas
+Retos 1 filas verificadas
+Juegos 2 filas verificadas
+openpyxl 3.1.5 OK. XLSX, CSV, perfiles, notas y texto seguro
