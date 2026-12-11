@@ -1,3 +1,9 @@
+# F06 · 1.0.0 · 11 de diciembre de 2026
+
+- Cierre sobre F05e2b tras verificar las funciones esenciales. Se conservan el código de la aplicación, la escena, el cuestionario y las actividades.
+- HTML autónomo EcoLab.html, distribución web en dist, manual de aula, informe, capturas y comprobaciones de accesibilidad de la evaluación.
+- Actualizados los metadatos de versión y el nombre de salida por defecto del generador de HTML.
+
 # F05e2b · 0.5.10 · 11 de diciembre de 2026
 
 - Perfiles locales por alumno y sesión, uso libre, conservación del historial anónimo y borrado con confirmación.
