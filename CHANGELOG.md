@@ -1,3 +1,10 @@
+# F05e2b · 0.5.10 · 11 de diciembre de 2026
+
+- Perfiles locales por alumno y sesión, uso libre, conservación del historial anónimo y borrado con confirmación.
+- D09 inicial y final con reanudación, revisión, primera entrega cerrada y explicaciones del postest.
+- Registro de comprobaciones de juegos y resultados individuales. Descarga autónoma de XLSX y cinco CSV.
+- Sin cambios en el motor científico ni en la escena 3D.
+
 # F05e2a · 0.5.9 · 8 de diciembre de 2026
 
 - Exploración libre con pantalla completa, controles ambientales y lienzo ampliado. Se retiran el acceso docente, la proyección y la cabecera superpuesta.

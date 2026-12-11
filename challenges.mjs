@@ -40,7 +40,7 @@ try{
   const targets=[[12,30,60],[12,30,60],[1,12,30],[31,42,60]][i]
   for(const [j,m] of targets.entries()){
    if(j)await click('Continuar al mes '+m)
-   if(await btn('Ir al mes '+m).isVisible())await click('Ir al mes '+m)
+   if(m!==31&&m!==1&&await btn('Ir al mes '+m).isVisible())await click('Ir al mes '+m)
    await btn(j===2?'Reflexionar':'Continuar al mes '+targets[j+1]).waitFor()
   }
   const m=targets[2],s=simulateClimate(i>=2?[{from:0,until:i===2?60:30,rain:.1,temperature:20}]:[],{...referenceUnits,...[{Z:0,L:0,X:0},{C:4},{},{}][i]})[m]

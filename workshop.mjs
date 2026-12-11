@@ -115,6 +115,9 @@ const pending=p.waitForEvent('download');await press('Exportar retos y juegos en
 const csv=readFileSync(await (await pending).path(),'utf8')
 for(const text of ['Anterior 11','Juego anterior 3','Cadena previa','invertida','duplicada','Revisa','Detective ambiental 4'])assert.ok(csv.includes(text),text)
 assert.equal(csv.split('\r\n').length,41)
+const checks=await p.evaluate(()=>JSON.parse(localStorage.getItem('ecolab.checks')))
+assert.equal(new Set(checks.filter(x=>x.done).map(x=>x.id)).size,25)
+console.log('Comprobaciones',checks.length,'errores',checks.filter(x=>!x.ok).length,'superados',checks.filter(x=>x.fixed).length)
 assert.deepEqual(errors,[])
 console.log('OK · 25 ejercicios, teclado, clic, arrastre, persistencia, 15 registros previos, CSV de 40 filas y cabecera.')
 }finally{await browser.close()}

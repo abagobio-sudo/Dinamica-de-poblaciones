@@ -1,6 +1,10 @@
-# EcoLab F05e2a · 8 de diciembre de 2026
+# EcoLab F05e2b · 11 de diciembre de 2026
 
-Abre EcoLab-F05e2a.html en Chrome para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Consulta [D10](docs/EcoLab_D10_Retroalimentacion.md) y [las pruebas actuales](logs/P-F05e2a-001.md). Como antecedentes se conservan [la evaluación para el aula](docs/Evaluacion-F05e.md), [las incidencias](logs/Incidencias-F05e.md) y [las pruebas](logs/P-F05e-001.md). Versión 0.5.9. Modelo didáctico sin validación empírica. Edge y Firefox siguen pendientes de comprobación.
+## Identificación y evaluación
+
+Pulsa **Usar código** antes de empezar o continúa en modo libre. Abre **Evaluación del aprendizaje** para las pruebas, el resumen y las descargas individuales. Descarga los datos antes de cambiar de alumno en un equipo compartido. Ejemplos ficticios en ejemplos/. La prueba de lectura requiere openpyxl. Consulta [D09](docs/EcoLab_D09_Cuestionario.md), [D11](docs/EcoLab_D11_Registro_Resultados.md) y [el registro actual](logs/P-F05e2b-001.md).
+
+Abre EcoLab-F05e2b.html en Chrome para usar el simulador sin instalación. Si WebGL falla, utiliza la vista 2D. Consulta [D10](docs/EcoLab_D10_Retroalimentacion.md) y [las pruebas de F05e2a](logs/P-F05e2a-001.md). Como antecedentes se conservan [la evaluación para el aula](docs/Evaluacion-F05e.md), [las incidencias](logs/Incidencias-F05e.md) y [las pruebas](logs/P-F05e-001.md). Versión 0.5.10. Modelo didáctico sin validación empírica. Edge y Firefox siguen pendientes de comprobación.
 
 ## Juegos educativos
 
@@ -52,18 +56,19 @@ npm run dev
 npm test
 npm run build
 npm run preview
-node scripts/standalone.mjs EcoLab-F05e2a.html
+node scripts/standalone.mjs EcoLab-F05e2b.html
 ~~~
 
 Para reproducir las comprobaciones de navegador instala Chromium con npx playwright install chromium o define ECOLAB_BROWSER con la ruta del ejecutable de Chrome. Las pruebas aceptan el HTML local.
 
 ~~~sh
-node tests/interface-e2a.mjs EcoLab-F05e2a.html capturas
-node tests/challenges.mjs EcoLab-F05e2a.html capturas
-node tests/expanded.mjs EcoLab-F05e2a.html capturas
-node tests/chains.mjs EcoLab-F05e2a.html capturas
-node tests/workshop.mjs EcoLab-F05e2a.html capturas
-node tests/rain-d4.mjs EcoLab-F05e2a.html
+node tests/learning.mjs EcoLab-F05e2b.html
+python tests/verify-export.py
+node tests/challenges.mjs EcoLab-F05e2b.html capturas
+node tests/expanded.mjs EcoLab-F05e2b.html capturas
+node tests/chains.mjs EcoLab-F05e2b.html capturas
+node tests/workshop.mjs EcoLab-F05e2b.html capturas
+node tests/rain-d4.mjs EcoLab-F05e2b.html
 ~~~
 
 Define ECOLAB_BROWSER con la ruta del ejecutable de Chrome. Para la comparación de tamaño de interface-e2a coloca EcoLab-F05e.html junto al nuevo HTML. Los guiones históricos que acceden al modo docente o al botón de proyección corresponden a versiones anteriores.
